@@ -147,7 +147,7 @@ body{font:700 24px/1 var(--kr);user-select:none;-webkit-user-select:none;-webkit
 #pvRank b{color:var(--yellow);display:block}#pvRank b.crazy{color:#ff6a5a;margin-top:6px}#pvRank div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#pvRank i{font-style:normal;color:var(--yellow);margin-right:6px}#pvRank span{float:right;margin-left:12px;color:var(--cyan)}#pvRank .none{color:var(--dim)}
 #tbadge{position:absolute;left:50%;top:84px;transform:translateX(-50%);padding:2px 10px;font-size:24px;z-index:25;pointer-events:none}
 #tbadge.blink{animation:blink .5s steps(1) infinite}
-#start{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:rgba(0,6,24,.82);cursor:pointer}
+#start{position:absolute;inset:0;z-index:40;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;background:rgba(0,3,12,.92);cursor:pointer}
 #start img{width:528px;height:288px;image-rendering:pixelated}
 #start div{font:14px var(--pf);color:var(--yellow);animation:blink 1s steps(1) infinite}
 /* ===== 픽셀 모던 스킨 (2vs2 와 같은 UI) ===== */
@@ -179,6 +179,7 @@ body{font:700 24px/1 var(--kr);user-select:none;-webkit-user-select:none;-webkit
 #items li.fr-on .nm{color:var(--ink);text-shadow:none}
 /* 배경: 하늘색 그라데이션 + 옅은 체크 */
 #stage{background-color:#0a8fc6;background-image:conic-gradient(rgba(255,255,255,.04) 25%,transparent 0 50%,rgba(255,255,255,.04) 0 75%,transparent 0),linear-gradient(#12a3dc,#0a8fc6 40%,#06679a);background-size:64px 64px,100% 100%;background-position:0 0,0 0}
+#stage:has(>#cut:not([hidden])),#stage:has(>#start:not([hidden])){background:#000}   /* 타이틀·시작 화면: 배율 125%·175% 등에서 가장자리 1px에 하늘색 바탕이 비치지 않게 */
 #board{background:inherit}
 /* 글자: 굵은 검정 외곽선 → 아래 2px 딱딱한 그림자 */
 .ol{text-shadow:0 2px 0 var(--ink)}
@@ -1291,8 +1292,8 @@ const TTL_COL={sky:'#0a8fc6',chk:'#0b84b8',panel:'#0a6e9c',panel2:'#085a82',deep
 /* 메인 패널 테두리: 바깥부터 검정 1 · 흰색 1 · 검정 1 → 안쪽 채우기 */
 function ttlFrame(g,x,y,w,h,fill){R(g,x,y,w,h,'#000');R(g,x+1,y+1,w-2,h-2,'#fff');R(g,x+2,y+2,w-4,h-4,'#000');if(fill)R(g,x+3,y+3,w-6,h-6,fill);}
 function ttlCabinet(g,t){const C=TTL_CAB,S=TTL_SCR,P=TTL_COL,x0=C.x,x1=C.x+C.w,cx=x0+C.w/2;
-  R(g,x0+6,4,C.w,180,'rgba(0,40,70,.35)');   /* 바닥·벽에 지는 그림자 */
-  ttlFrame(g,x0,0,C.w,183,P.panel);R(g,x0+3,0,3,180,P.cyan);R(g,x1-6,0,3,180,P.yellow);   /* 본체 + 옆판 줄무늬 */
+  R(g,x1,0,6,180,'rgba(0,40,70,.35)');   /* 오른쪽 벽에 지는 그림자 */
+  ttlFrame(g,x0,-3,C.w,186,P.panel);   /* 윗변·아랫변은 화면 밖 → 위아래 외곽선 없이 옆판만 보임 */R(g,x0+3,0,3,180,P.cyan);R(g,x1-6,0,3,180,P.yellow);   /* 본체 + 옆판 줄무늬 */
   /* 간판(마키): 불빛이 돌아가며 깜빡임 */
   ttlFrame(g,x0+8,2,C.w-16,22,P.deep);
   for(let i=0;i<22;i++){const on=((i+(t>>3))%4)===0,lx=x0+13+i*((C.w-28)/21);R(g,lx,6,2,2,on?P.yellow:'#0a6a8a');R(g,lx,19,2,2,on?P.cyan:'#0a6a8a');}
