@@ -33,6 +33,32 @@ function parseBasicAuth(header) {
   return { user: decoded.slice(0, idx), pass: decoded.slice(idx + 1) };
 }
 
+// Login is forgiving: case-insensitive, and text typed with the Korean (2-beolsik)
+// keyboard layout is mapped back to the same QWERTY keys (e.g. "ㅏㅛ" -> "ky").
+const KO_KEY = {
+  ㅂ: "q", ㅈ: "w", ㄷ: "e", ㄱ: "r", ㅅ: "t", ㅛ: "y", ㅕ: "u", ㅑ: "i", ㅐ: "o", ㅔ: "p",
+  ㅁ: "a", ㄴ: "s", ㅇ: "d", ㄹ: "f", ㅎ: "g", ㅗ: "h", ㅓ: "j", ㅏ: "k", ㅣ: "l",
+  ㅋ: "z", ㅌ: "x", ㅊ: "c", ㅍ: "v", ㅠ: "b", ㅜ: "n", ㅡ: "m",
+  ㅃ: "q", ㅉ: "w", ㄸ: "e", ㄲ: "r", ㅆ: "t", ㅒ: "o", ㅖ: "p",
+  ㅘ: "hk", ㅙ: "ho", ㅚ: "hl", ㅝ: "nj", ㅞ: "np", ㅟ: "nl", ㅢ: "ml",
+  ㄳ: "rt", ㄵ: "sw", ㄶ: "sg", ㄺ: "fr", ㄻ: "fa", ㄼ: "fq", ㄽ: "ft", ㄾ: "fx", ㄿ: "fv", ㅀ: "fg", ㅄ: "qt",
+};
+const CHO = "ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
+const JUNG = "ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ";
+const JONG = " ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ";
+
+function normalizeLogin(s) {
+  let out = "";
+  for (let c of s.normalize("NFC").trim()) {
+    const k = c.charCodeAt(0) - 0xac00;
+    if (k >= 0 && k < 11172) {
+      c = CHO[Math.floor(k / 588)] + JUNG[Math.floor((k % 588) / 28)] + (k % 28 ? JONG[k % 28] : "");
+    }
+    for (const j of c) out += KO_KEY[j] || j;
+  }
+  return out.toLowerCase();
+}
+
 function unauthorized() {
   return new Response("Authentication required", {
     status: 401,
@@ -65,8 +91,8 @@ export default {
 
     // Evaluate both comparisons (no short-circuit) to keep timing uniform.
     const [userOk, passOk] = await Promise.all([
-      safeEqual(creds.user, expectedUser),
-      safeEqual(creds.pass, expectedPass),
+      safeEqual(normalizeLogin(creds.user), normalizeLogin(expectedUser)),
+      safeEqual(normalizeLogin(creds.pass), normalizeLogin(expectedPass)),
     ]);
     if (!(userOk && passOk)) return unauthorized();
 
