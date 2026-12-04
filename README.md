@@ -1,88 +1,56 @@
 # KY Arcade — PIXEL ARCADE
 
-쿵야 캐릭터가 등장하는 픽셀 아케이드 게임 모음입니다. 게임, 그래픽, 사운드, 라이브러리가 모두 **HTML 파일 하나**(`pixel_arcade_v1.1.8.html`)에 들어 있어서 빌드할 필요 없이 브라우저로 열면 바로 실행됩니다.
+쿵야 레스토랑즈 캐릭터가 나오는 픽셀 미니게임 모음입니다. 게임·그림·폰트·사운드가 모두 `index.html` 한 파일에 들어 있어, 빌드 없이 브라우저로 열면 바로 실행됩니다.
 
 ## 수록 게임
 
-| No. | 게임 | 장르 | 인원 | 조작 |
-|-----|------|------|------|------|
-| 001 | 버블 쿵야 | 고정 화면 액션 | 1–2P | [A] 버블 · [B] 점프 · 점프 누른 채 버블 밟기 |
-| 002 | 쿵야 런 | 횡스크롤 런앤건 | 1–2P | [A] 사격 · [B] 점프 · [C] 수류탄 · ▲ 위 조준 · ▼ 구르기 |
-| 003 | 스타 스트라이커 | 세로 슈팅 | 1–2P | [A] 사격 · [B] 폭탄 |
-| 004 | 레스토랑 디펜스 | 로그라이크 액션 | 1P | [A] 공격 · [B] 회피 · [C] 스킬 · [A] 누른 채 이동하면 방향 고정 |
+| No. | 게임 | 내용 | 조작 |
+|-----|------|------|------|
+| 001 | 할 일 피하기 | 떨어지는 할 일 주머니 피하기 | ◀ ▶ 이동 · [Z] 대시 |
+| 002 | 스트레스 뿅망치 | 냄비 5개에서 튀어나오는 쿵야 잡기 (60초) | [Z] 위 · [X] 오른쪽 · [C] 왼쪽 · [V] 아래 · 가운데 = Z+X |
+| 003 | 쿵야 온 더 스테이지 | 색 버튼 커맨드 리듬 게임 | [Z] [X] [C] [V] 순서대로 |
+| 004 | 기묘한 양파실험 | 연타로 양파쿵야 귀 키우기 (30초) | [Z] [X] 번갈아 연타 |
 
-캐릭터는 **양파쿵야**(양파를 던지는 원거리형)와 **주먹밥쿵야**(프라이팬을 휘두르는 근접형) 중에서 고릅니다. 난이도는 EASY부터 CRAZY까지 있습니다.
+1인용, 단일 난이도입니다. 게임별 밸런스는 `index.html`의 `DIFF_TABLE`에서 숫자만 바꾸면 됩니다.
 
-## 실행 방법
+## 실행
 
-### 로컬
-`pixel_arcade_v1.1.8.html`을 Chrome이나 Edge 같은 브라우저로 열면 됩니다. 처음 누르는 키나 클릭은 시작 화면을 닫는 데만 쓰입니다.
-
-### Cloudflare 배포
-`wrangler.jsonc`는 저장소 폴더 전체를 정적 에셋으로 올리도록 설정되어 있습니다. `.assetsignore`에 적힌 파일은 업로드에서 빠집니다.
-
-```sh
-npx wrangler deploy
-```
-
-배포한 뒤에는 `https://<worker 주소>/pixel_arcade_v1.1.8.html`로 접속합니다. 폴더에 `index.html`이 없어서 루트 주소(`/`)로 들어가면 게임이 열리지 않습니다. 루트에서 바로 열리게 하려면 파일 이름을 `index.html`로 바꾸세요.
+- **로컬**: `index.html`을 Chrome·Edge로 엽니다.
+- **배포**: `npx wrangler deploy` (Cloudflare Workers). `worker.js`가 사이트 전체에 로그인(Basic Auth)을 겁니다. 비밀번호는 `SITE_PASSWORD` 시크릿, 아이디는 `SITE_USER`(기본 `ky`)입니다. 랭킹 공유 페이지 `/share.html`만 로그인 없이 열립니다.
 
 ## 조작
 
-| 동작 | 1P 키보드 | 2P 키보드 | 게임패드 |
-|------|-----------|-----------|----------|
-| 이동 | W A S D | 방향키 | 십자키 / 왼쪽 스틱 |
-| A / B / C / D | J K L ; | 숫자패드 1 2 3 4 | A / B / Y·LB / X·RB |
-| 시작 | 1 / Space | 숫자 2 / 숫자패드 Enter | START |
-| 코인 투입 | 5 / 6 | 5 / 6 | SELECT |
-| 일시정지·메뉴 | Esc | Esc | — |
+| 동작 | 키보드 | 게임패드 |
+|------|--------|----------|
+| 이동 | 방향키 / WASD | 십자키 · 스틱 |
+| 버튼 노랑 · 초록 · 파랑 · 빨강 | Z X C V (또는 J K L ;) | A · B · Y/LB · X/RB |
+| 시작 / 일시정지 | Space · 1 / Esc | START |
+| 코인 | 5 | SELECT |
 
-- 혼자 할 때는 방향키와 Z X C V로도 1P를 조작할 수 있습니다.
-- 게임패드는 2개까지 인식합니다.
-- 일부 게임은 마우스로도 조작할 수 있습니다.
+터치 기기에서는 화면에 가상 패드가 나옵니다.
 
-## 설정과 저장 데이터
-
-메인 화면의 설정 메뉴에서 다음 항목을 켜고 끌 수 있습니다.
-
-- **프리 플레이**: 기본값은 켬입니다. 끄면 코인을 넣어야 게임을 시작하거나 이어할 수 있습니다.
-- **사운드**
-- **화면 필터**: CRT 느낌의 화면 효과입니다.
-- **랭킹 초기화**
-
-랭킹(게임별 TOP 10, 아이디·점수·날짜)과 화면 필터 설정은 브라우저의 `localStorage`에 저장됩니다. 그래서 기록은 기기와 브라우저마다 따로 남습니다.
-
-| 키 | 내용 |
-|----|------|
-| `pixelArcadeRanking_v2` | 게임별 랭킹 |
-| `pixelArcadeFilter` | 화면 필터 켬/끔 |
-
-### 점수 공유 QR
-랭킹에 오르면 QR 코드가 표시됩니다. 휴대폰으로 찍으면 `SHARE_URL`(현재 `https://share.koongya.workers.dev/`)의 공유 페이지가 열리고, 내 기록이 들어간 랭킹 이미지를 저장할 수 있습니다. 랭킹 데이터는 URL의 `#` 뒤에 base64url로 들어가므로 서버나 DB가 없어도 동작합니다. 공유 페이지(`share.html`)는 이 저장소에 없습니다.
-
-### Supabase (작업 중)
-파일 끝부분에서 Supabase 클라이언트(`sb`)를 만들지만, 아직 이 클라이언트를 사용하는 코드는 없습니다. 지금은 랭킹이 전부 `localStorage`에만 저장됩니다. 코드에 들어 있는 키는 브라우저 공개용 publishable 키입니다. 온라인 랭킹 기능을 붙일 때는 테이블에 RLS 정책을 꼭 설정하세요.
-
-## 파일 구조
+## 파일
 
 ```
-pixel_arcade_v1.1.8.html   게임 본체 (단일 파일)
-wrangler.jsonc             Cloudflare Workers 정적 에셋 배포 설정
-.assetsignore              배포에서 제외할 파일 목록
-README.md
+index.html      게임 본체 (단일 파일)
+share.html      랭킹 공유 페이지 (QR로 열림, 기록 이미지 저장)
+worker.js       Cloudflare Worker: 로그인 + 정적 파일 제공
+wrangler.jsonc  배포 설정 (.assetsignore 에 적힌 파일은 업로드 제외)
+assets/chars/   캐릭터 정면 원본 그림 (index.html 에 내장된 것과 같음)
 ```
 
-HTML 안의 `<script data-src="...">` 블록은 원래 따로 있던 모듈 파일을 하나로 합친 것입니다. 어떤 기능을 고칠지 찾을 때 참고하세요.
+`index.html` 안의 `<script data-src="...">` 블록이 기능별 모듈입니다.
 
 | 모듈 | 역할 |
 |------|------|
-| `assets/sound.js` | 효과음·BGM |
-| `assets/qrcode.min.js` | QR 코드 생성 |
-| `assets/characters.js` | 캐릭터 스프라이트 |
-| `core/util.js`, `difficulty.js` | 공용 유틸리티, 난이도 |
-| `games/bubble.js`, `kyrun.js`, `star.js`, `restaurant.js` | 게임 4종 |
-| `games.js` | 게임 목록 (번호·이름·장르·조작 설명) |
-| `cutscene.js` | 인트로 컷신, 타이틀 |
-| `shell.js` | 런처, 입력, 코인, 랭킹, 설정 |
+| `assets/sound.js` · `assets/characters.js` · `assets/stage_bg.js` | BGM · 캐릭터 도트 · 쿵야 레스토랑 배경 |
+| `core/util.js` · `core/pixart.js` · `difficulty.js` | 공용 함수 · 도트 아트 도우미(명암·디더·구름) · 밸런스 표 |
+| `core/juice.js` | 공통 HUD · 글자 스타일 · 타격감 연출 · 응원 이스터에그 |
+| `games/dodge.js` · `whack.js` · `dance.js` · `sprout.js` | 게임 001 ~ 004 |
+| `games.js` | 게임 목록 (메인 화면 순서·이름·조작 안내) |
+| `cutscene.js` · `shell.js` · `mobile.js` | 타이틀 · 런처/입력/랭킹/설정 · 터치 조작 |
 
-새 게임을 추가하려면 게임 클래스를 작성하고 `GAMES` 배열에 항목을 하나 추가하면 됩니다.
+## 기록
+
+- 랭킹(게임별 TOP 10)과 화면 필터 설정은 브라우저 `localStorage`(`pixelArcadeRanking_v2`, `pixelArcadeFilter`)에 저장됩니다. 게임 화면의 HI는 이 랭킹의 1위 점수입니다.
+- 인터넷이 연결되어 있으면 Supabase에 플레이 통계와 점수도 함께 보냅니다(`log_event` · `start_run` · `submit_score`). 연결이 안 되면 이 부분만 건너뜁니다.
