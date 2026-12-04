@@ -22,7 +22,6 @@ BASE = os.path.join(ROOT, 'base')
 GUIDE = os.path.join(ROOT, 'guide')
 T = (0, 0, 0, 0)
 K = (0, 0, 0, 255)
-RED = (255, 0, 0, 255)       # 놀람 입속 색 (양파쿵야 M 과 같은 색)
 
 # 좌표는 기본 프레임(1배) 기준.  손 · 발 = (x 시작, x 끝, y 시작, y 끝) 끝 포함 / 입 = (웃는 입 왼쪽 끝 x, 오른쪽 끝 x, 입 윗줄 y)
 SPEC = {
@@ -47,7 +46,7 @@ def lift(im, box):
 
 
 def surprised(im, mouth, skin_at=None):
-    """웃는 입(어두운 도트)을 지우고 같은 자리에 작게 벌린 입"""
+    """웃는 입(어두운 도트)을 지우고 같은 자리에 작게 벌린 입 (입속 = 피부색, 양파쿵야 수작업 Q 와 같은 모양)"""
     xl, xr, r = mouth
     p = im.load()
     skin = p[skin_at or (xl - 1, r)]
@@ -56,12 +55,12 @@ def surprised(im, mouth, skin_at=None):
             if p[x, y][3] and sum(p[x, y][:3]) < 120:
                 p[x, y] = skin
     c = (xl + xr) // 2
-    if (xr - xl) % 2:            # 입 너비가 짝수 → 4칸 입 ( KK / KRRK )
+    if (xr - xl) % 2:            # 입 너비가 짝수 → 4칸 입 ( KK / K..K )
         p[c, r] = K; p[c + 1, r] = K
-        p[c - 1, r + 1] = K; p[c, r + 1] = RED; p[c + 1, r + 1] = RED; p[c + 2, r + 1] = K
-    else:                        # 홀수 → 가운데 맞춘 3칸 입 ( K / KRK )
+        p[c - 1, r + 1] = K; p[c, r + 1] = skin; p[c + 1, r + 1] = skin; p[c + 2, r + 1] = K
+    else:                        # 홀수 → 가운데 맞춘 3칸 입 ( K / K.K )
         p[c, r] = K
-        p[c - 1, r + 1] = K; p[c, r + 1] = RED; p[c + 1, r + 1] = K
+        p[c - 1, r + 1] = K; p[c, r + 1] = skin; p[c + 1, r + 1] = K
 
 
 def frames(base, s):
