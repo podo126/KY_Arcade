@@ -3,6 +3,7 @@
 assets/anim/base/<id>_base.png (기본 프레임 1장, 1배 크기)를 읽어서
 양파쿵야 M 규칙대로 6프레임 시트를 만든다.
 
+  (양파쿵야는 base/yk_q.png = 게임 속 수작업 Q 시트에서 그대로 뽑음)
   0 기본 · 1 왼손 흔들기 · 2 오른손 흔들기 · 3 걷기1 · 4 걷기2 · 5 놀람
   손: 손 상자를 1도트 위로 / 걷기: 한쪽 발 상자 1도트 위로 + 반대쪽 손 1도트 위로 / 놀람: 웃는 입 → 작게 벌린 입
 
@@ -25,30 +26,31 @@ RED = (255, 0, 0, 255)       # 놀람 입속 색 (양파쿵야 M 과 같은 색)
 
 # 좌표는 기본 프레임(1배) 기준.  손 · 발 = (x 시작, x 끝, y 시작, y 끝) 끝 포함 / 입 = (웃는 입 왼쪽 끝 x, 오른쪽 끝 x, 입 윗줄 y)
 SPEC = {
-    'jm': dict(name='주먹밥쿵야', size=(24, 26), handL=(0, 3, 19, 22), handR=(20, 23, 19, 22), footL=(7, 11, 24, 25), footR=(13, 17, 24, 25), mouth=(10, 13, 15)),
-    'sk': dict(name='샐러리쿵야', size=(27, 16), handL=(7, 8, 11, 13), handR=(18, 19, 11, 13), footL=(10, 12, 14, 15), footR=(14, 16, 14, 15), mouth=(12, 14, 10)),
-    'mk': dict(name='무시쿵야', size=(22, 29), handL=(0, 3, 22, 25), handR=(18, 21, 22, 25), footL=(7, 10, 27, 28), footR=(12, 15, 27, 28), mouth=(8, 13, 20)),
-    'bk': dict(name='반계쿵야', size=(25, 29), handL=(1, 4, 22, 25), handR=(20, 23, 22, 25), footL=(8, 11, 27, 28), footR=(13, 16, 27, 28), mouth=(11, 14, 18)),
+    # 쪼꼬미(1배) 기준. jm · mk · bk 는 아랫부분(팔 3줄 · 발 2줄) 모양이 양파쿵야 Q 와 같아서 같은 규칙
+    'jm': dict(name='주먹밥쿵야', size=(15, 16), handL=(0, 2, 11, 13), handR=(12, 14, 11, 13), footL=(4, 7, 14, 15), footR=(8, 10, 14, 15), mouth=(6, 8, 8), skin=(7, 8)),
+    'sk': dict(name='샐러리쿵야', size=(27, 16), handL=(7, 8, 11, 13), handR=(18, 19, 11, 13), footL=(10, 13, 14, 15), footR=(14, 16, 14, 15), mouth=(12, 14, 10)),
+    'mk': dict(name='무시쿵야', size=(15, 17), handL=(0, 2, 12, 14), handR=(12, 14, 12, 14), footL=(4, 7, 15, 16), footR=(8, 10, 15, 16), mouth=(6, 8, 10), skin=(7, 10)),
+    'bk': dict(name='반계쿵야', size=(15, 17), handL=(0, 2, 12, 14), handR=(12, 14, 12, 14), footL=(4, 7, 15, 16), footR=(8, 10, 15, 16), mouth=(6, 8, 8), skin=(7, 8)),
 }
 
 
 def lift(im, box):
-    """상자 안 픽셀을 1도트 위로 올림 (바로 위 줄을 덮고, 맨 아랫줄은 비움)"""
+    """상자 안 픽셀을 투명한 칸까지 그대로 1도트 위로 올림 (바로 위 줄을 덮고, 맨 아랫줄은 비움)
+    → 양파쿵야 Q(수작업)처럼 들린 손 · 발 아래 외곽선이 한 줄 따라 올라감"""
     x0, x1, y0, y1 = box
     p = im.load()
     src = {(x, y): p[x, y] for y in range(y0, y1 + 1) for x in range(x0, x1 + 1)}
     for x in range(x0, x1 + 1):
         p[x, y1] = T
     for (x, y), c in src.items():
-        if c[3]:
-            p[x, y - 1] = c
+        p[x, y - 1] = c
 
 
-def surprised(im, mouth):
+def surprised(im, mouth, skin_at=None):
     """웃는 입(어두운 도트)을 지우고 같은 자리에 작게 벌린 입"""
     xl, xr, r = mouth
     p = im.load()
-    skin = p[xl - 1, r]
+    skin = p[skin_at or (xl - 1, r)]
     for y in (r, r + 1):
         for x in range(xl, xr + 1):
             if p[x, y][3] and sum(p[x, y][:3]) < 120:
@@ -68,7 +70,7 @@ def frames(base, s):
     lift(f[2], s['handR'])
     lift(f[3], s['handR']); lift(f[3], s['footL'])
     lift(f[4], s['handL']); lift(f[4], s['footR'])
-    surprised(f[5], s['mouth'])
+    surprised(f[5], s['mouth'], s.get('skin'))
     return f
 
 
@@ -107,8 +109,23 @@ def guide(im, s, path, k=12):
     b.save(path)
 
 
+def yk_from_q():
+    """양파쿵야는 게임에 들어 있는 수작업 Q 시트(7프레임)를 그대로 씀: 0~4 + 6(놀람). 5번은 기본과 같은 프레임이라 뺌"""
+    src = os.path.join(BASE, 'yk_q.png')
+    if not os.path.exists(src):
+        print(f'  - yk: {src} 없음, 건너뜀'); return
+    q = Image.open(src).convert('RGBA'); w, h = 15, q.height
+    sheet = Image.new('RGBA', (w * 6, h))
+    for i, f in enumerate((0, 1, 2, 3, 4, 6)):
+        sheet.paste(q.crop((f * w, 0, f * w + w, h)), (i * w, 0))
+    sheet.save(os.path.join(ROOT, 'yk_M.png'))
+    print(f'  ✔ yk (양파쿵야) 수작업 Q → yk_M.png ({w * 6}x{h})')
+
+
 def main(ids):
     for cid in ids:
+        if cid == 'yk':
+            yk_from_q(); continue
         s = SPEC[cid]
         src = os.path.join(BASE, f'{cid}_base.png')
         if not os.path.exists(src):
@@ -127,4 +144,4 @@ def main(ids):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1:] or list(SPEC))
+    main(sys.argv[1:] or ['yk'] + list(SPEC))
