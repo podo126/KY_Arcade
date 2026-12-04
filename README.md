@@ -37,6 +37,8 @@ share.html      랭킹 공유 페이지 (QR로 열림, 기록 이미지 저장)
 worker.js       Cloudflare Worker: 로그인 + 정적 파일 제공
 wrangler.jsonc  배포 설정 (.assetsignore 에 적힌 파일은 업로드 제외)
 assets/chars/   캐릭터 정면 원본 그림 (index.html 에 내장된 것과 같음)
+assets/rig/     캐릭터 창 움직임 시트 (tools/make_rig.py 로 생성 · index.html 에 내장됨, preview.html 로 미리보기)
+tools/          에셋 생성 스크립트 (make_anim.py 쪼꼬미 · make_rig.py 캐릭터 창 움직임)
 ```
 
 `index.html` 안의 `<script data-src="...">` 블록이 기능별 모듈입니다.
