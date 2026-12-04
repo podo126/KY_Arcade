@@ -1906,9 +1906,10 @@ function startGame(i){if(mode!=='launcher')return;const G=GAMES[i];if(G.ch){CHSE
 /* 캐릭터 고르기: 5종 모두 선택 가능 */
 const CHL=[{id:'yk',name:'양파쿵야'},{id:'jm',name:'주먹밥쿵야'},{id:'sk',name:'샐러리쿵야'},{id:'mk',name:'무시쿵야'},{id:'bk',name:'반계쿵야'}];
 let CHSEL='yk',csI=0,csG=0;
-/* 캐릭터 썸네일: 모두 2배 (가이드 비율 그대로) · 같은 크기(132x136) 캔버스의 바닥선에 발을 맞춤 → 칸마다 발 높이가 같음 */
-function chThumb(id){const S=CHS[id].L,im=CHI[id+'L'],k=2,c=mkCanvas(132,136),g=c.getContext('2d');g.imageSmoothingEnabled=false;
-  if(im&&im.width)g.drawImage(im,0,0,S.w,S.h,Math.round((132-S.w*k)/2),134-S.h*k,S.w*k,S.h*k);c.className='cs-im';return c;}
+/* 캐릭터 썸네일: 모두 2배 (가이드 비율 그대로) · 같은 높이(136) 캔버스의 바닥선에 발을 맞춤 → 칸마다 발 높이가 같음
+   폭은 기본 132, 옆으로 넓은 캐릭터(샐러리쿵야 95px → 190)는 그림 폭만큼 넓혀 잘리지 않게 */
+function chThumb(id){const S=CHS[id].L,im=CHI[id+'L'],k=2,W=Math.max(132,S.w*k),c=mkCanvas(W,136),g=c.getContext('2d');g.imageSmoothingEnabled=false;
+  if(im&&im.width)g.drawImage(im,0,0,S.w,S.h,Math.round((W-S.w*k)/2),134-S.h*k,S.w*k,S.h*k);c.className='cs-im';return c;}
 function openChar(i){csG=i;mode='csel';hideOv();csI=Math.max(0,CHL.findIndex(c=>c.id===CHSEL));AU.sfx('select');
   $('csT').textContent=GAMES[i].name;const L=$('csList');L.innerHTML='';
   CHL.forEach((c,k)=>{const d=document.createElement('div');d.className='cs';d.appendChild(chThumb(c.id));d.insertAdjacentHTML('beforeend',`<b class="ol">${c.name}</b>`);
