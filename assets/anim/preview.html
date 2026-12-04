@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쿵야 M 애니메이션 미리보기</title>
+<style>
+  :root{--bg:#0a8fc6;--panel:#06456a;--ink:#082b44;--text:#fff;--dim:#bfe9ff;--yellow:#fff419}
+  body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 "Malgun Gothic","Apple SD Gothic Neo",sans-serif}
+  header{padding:16px 20px;background:var(--ink)}
+  h1{margin:0;font-size:20px;color:var(--yellow)}
+  header p{margin:4px 0 0;color:var(--dim);font-size:13px}
+  main{padding:16px 20px;display:grid;gap:14px}
+  .row{background:var(--panel);border:2px solid var(--ink);padding:12px 14px}
+  .row h2{margin:0 0 8px;font-size:16px}
+  .row h2 small{color:var(--dim);font-weight:normal;margin-left:8px}
+  .anims{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end}
+  figure{margin:0;text-align:center}
+  figcaption{font-size:12px;color:var(--dim)}
+  canvas{image-rendering:pixelated;background:#4a86b0;display:block}
+  .sheet{margin-top:10px;overflow-x:auto}
+  .sheet canvas{background:#4a86b0}
+  label{font-size:13px;color:var(--dim)}
+</style>
+</head>
+<body>
+<header>
+  <h1>쿵야 M 애니메이션 (양파쿵야 M 사양 기준)</h1>
+  <p>6프레임 = 기본 · 왼손 흔들기 · 오른손 흔들기 · 걷기1 · 걷기2 · 놀람 · 게임과 같은 속도로 재생 · 배율
+    <select id="zoom"><option>4</option><option selected>6</option><option>8</option></select></p>
+</header>
+<main id="list"></main>
+<script>
+/* 게임과 같은 규칙: 대기 = [0,1,0,2] 16틱(1/60초)마다 · 걷기 = [3,4] 8틱마다 · 놀람 = [0,5] 30틱마다 */
+const CH=[['yk','양파쿵야','기준 (게임에 들어 있는 수작업 M)'],['jm','주먹밥쿵야',''],['sk','샐러리쿵야',''],['mk','무시쿵야',''],['bk','반계쿵야','']];
+const AN=[['대기 (손 흔들기)',[0,1,0,2],16],['걷기',[3,4],8],['놀람',[0,5],30]];
+const list=document.getElementById('list'),zoomSel=document.getElementById('zoom'),items=[];
+let Z=6;
+CH.forEach(([id,name,note])=>{const im=new Image();im.src=id+'_M.png';
+  const row=document.createElement('section');row.className='row';row.innerHTML=`<h2>${name}<small>${note}</small></h2><div class="anims"></div><div class="sheet"></div>`;list.appendChild(row);
+  im.onerror=()=>row.remove();   /* 아직 없는 캐릭터는 숨김 */
+  im.onload=()=>{const fw=im.width/6,fh=im.height;row.querySelector('h2 small').textContent=(note?note+' · ':'')+`프레임 ${fw}×${fh}px · 시트 ${im.width}×${fh}px`;
+    AN.forEach(([label,seq,tick])=>{const f=document.createElement('figure'),c=document.createElement('canvas');f.appendChild(c);f.insertAdjacentHTML('beforeend',`<figcaption>${label}</figcaption>`);row.querySelector('.anims').appendChild(f);items.push({c,im,fw,fh,seq,tick});});
+    const sc=document.createElement('canvas');row.querySelector('.sheet').appendChild(sc);items.push({c:sc,im,fw,fh,sheet:true});size();};});
+function size(){for(const it of items){const g=it.c.getContext('2d');if(it.sheet){it.c.width=(it.fw+2)*6*Z;it.c.height=it.fh*Z;}else{it.c.width=it.fw*Z;it.c.height=it.fh*Z;}g.imageSmoothingEnabled=false;}}
+zoomSel.onchange=()=>{Z=+zoomSel.value;size();};
+let t=0;function loop(){t++;for(const it of items){const g=it.c.getContext('2d');g.clearRect(0,0,it.c.width,it.c.height);
+    if(it.sheet){for(let i=0;i<6;i++)g.drawImage(it.im,i*it.fw,0,it.fw,it.fh,i*(it.fw+2)*Z,0,it.fw*Z,it.fh*Z);continue;}
+    const fr=it.seq[Math.floor(t/it.tick)%it.seq.length];g.drawImage(it.im,fr*it.fw,0,it.fw,it.fh,0,0,it.fw*Z,it.fh*Z);}
+  requestAnimationFrame(loop);}
+loop();
+</script>
+</body>
+</html>
