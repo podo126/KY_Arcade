@@ -12,6 +12,7 @@
   --f-panel:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAARUlEQVR4nGNkQID/DJiAEU4wMDD8//8fUw0jI0QNI0wBVAAFwMRZkAW567fC2V8bveFsJizuwABEKSLKTUT7Dq4Rh00MAHlFGw2vAW9mAAAAAElFTkSuQmCC); --f-item:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAATElEQVR4nGNkQID/DJiAEU4wMDD8r3+AqaZRAaHmf/2D//+hJqFgmDgLsk6unDlw9rcpKXA2ExZ3YACiFKFYh2wFMiDKd4xIYjjDCQCwxhyyQqtlngAAAABJRU5ErkJggg==); --f-on:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAARElEQVR4nGNkQID/DJiAEU4wMDD8//8fUw0jI0QNI0wBVAAFwMRZUAS/SCJM4XkOZzNhcQcGIEoRUW4i2ndwjThsYgAAguEbDdzejCcAAAAASUVORK5CYII=); --f-warn:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAARUlEQVR4nGNkQID/DJiAEU4wMDD8//8fUw0jI0QNI0wBVAAFwMRZkAVvGMvD2RpnH8LZTFjcgQGIUkSUm4j2HVwjDpsYAHhJGw2XRdnsAAAAAElFTkSuQmCC); --f-dark:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAkAAAAJCAYAAADgkQYQAAAASUlEQVR4nGNkQID/DJiAEU4wMDD8ZzjzGVOJCS9czX+GM5//Q01CxVBxFmSNbP6lcPavjd1wNhMWd2AAohQR5SaifMeIJIQznADliiP3zk4WoQAAAABJRU5ErkJggg==);
 }
 html,body{margin:0;height:100%;background:#000;overflow:hidden;color:var(--white)}
+body:not(.rdy) #stage{visibility:hidden}   /* 불러오는 동안은 검은 화면 (화면 크기를 맞추기 전에 로고가 구석에 비치지 않게) */
 body{font:700 24px/1 var(--kr);user-select:none;-webkit-user-select:none;-webkit-font-smoothing:none;font-smooth:never}
 #stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;transform-origin:center;overflow:hidden;background-color:var(--navy);
   background-image:linear-gradient(45deg,#0b84b8 25%,transparent 25%,transparent 75%,#0b84b8 75%),linear-gradient(45deg,#0b84b8 25%,transparent 25%,transparent 75%,#0b84b8 75%);
@@ -122,6 +123,7 @@ body{font:700 24px/1 var(--kr);user-select:none;-webkit-user-select:none;-webkit
 .rk-grid{display:grid;grid-template-columns:repeat(10,44px);gap:6px;justify-content:center;margin-bottom:12px}
 .rk-grid button{height:40px;font:700 24px var(--kr);color:var(--white);background:#0a6c9c;border:2px solid #7fe0ff;cursor:pointer;padding:0}
 .rk-grid button.on{background:var(--cyan);border-color:var(--yellow);color:#000}
+.rk-grid button.wd{font-size:16px!important}.rk-my{font-size:16px;color:var(--white);margin-left:10px}
 .rk-help{font-size:12px;line-height:2;color:var(--dim);margin:8px 0 0}.rk-help b{color:var(--yellow)}
 .rk-tbl{border-collapse:collapse;margin:8px auto;font-size:24px;min-width:500px}
 .rk-tbl th{font-size:12px;color:var(--dim);padding:4px 10px;border-bottom:2px solid #7fe0ff}
@@ -279,7 +281,6 @@ function mkCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.heig
 function R(g,x,y,w,h,c){g.fillStyle=c;g.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));}
 /* 위험 표시 깜빡임 (공통 기준): 12프레임 켜짐 / 12프레임 꺼짐 = 초당 2.5번 → 눈으로 확실히 보이고, 광과민 기준(초당 3번 이하)도 지킴.
    t = 예고가 시작된 뒤 지난 프레임 (0부터 켜진 상태로 시작) */
-const CONT_CUT=.3;   /* 이어하기·부활 시 점수 차감 비율 (0.3 = 30% 차감, 10점 단위 내림) */
 const BLINK_HALF=12;function warnBlink(t){return Math.floor(t/BLINK_HALF)%2===0;}
 /* 픽셀 글자: 글자를 8배 크기로 그린 뒤 도트마다 가운데 픽셀만 읽어 1도트 해상도 그림으로 만듦(있음/없음 두 단계).
    작은 크기로 바로 그리면 브라우저 글꼴 보정 때문에 픽셀 글꼴 모양이 찌그러짐. 결과를 도트 격자에 맞춰 붙임 → 확대해도 번짐 없이 정사각형 도트 */
@@ -315,7 +316,7 @@ function K(g,s,x,y,c='#fff',al='left',sz=12){const n=sz>12?32:16;pxText(g,n+'px 
    opt.ch 는 5종(yk · jm · sk · mk · bk) 중 하나. 게임용 작은 도트(M · Q · U)가 없는 sk · mk · bk 는 drawCh 가 정면 원본(L)을 줄여서 대신 그림 */
 
 /* 난이도: 부스용 단일 난이도 (선택 화면 없음 · 랭킹도 게임당 하나). 게임은 생성될 때 DIFF 값을 읽음 */
-const DIFF={id:'normal',name:'NORMAL',spd:1,hp:1,fire:1,lives:3,cont:true};   /* cont: 게임 오버 시 이어하기 가능 */
+const DIFF={id:'normal',name:'NORMAL',spd:1,hp:1,fire:1,lives:3};   /* 이어하기 없음: 게임 오버 = 한 판 끝 */
 </script>
 <script data-src="core/pixart.js">
 /* ┌─────────────────────────────────────────────────────────
@@ -403,7 +404,6 @@ function GV(game,key,demo){return demo?0:DV(game,key);}
    │ · 기준: 네 게임 모두 '잘한 한 판 ≈ SCORE_REF 점'이 되도록 게임별 배율 SCORE_MUL 을 맞춤 (게임 안의 원래 점수 × 배율)
    │ · 단위: 화면 · 랭킹에 나가는 점수는 항상 10점 단위. 배율을 곱하고 남는 끝수는 모아 뒀다가 다음 득점에 더함 (버려지는 점수 없음)
    │ · 장부: ScoreBook 이 한 판 점수를 가짐 (1인 전용)
-   │ · 이어하기: 점수의 CONT_CUT(30%) 차감 → ScoreBook.cut
    └───────────────────────────────────────────────────────── */
 const SCORE_REF=20000;
 const SCORE_MUL={dodge:.5, whack:1, dance:.25, grow:80};   // 001 할 일 피하기 · 002 스트레스 뿅망치 · 003 쿵야 온 더 스테이지 · 004 기묘한 양파실험(귀 성장값 1 = 80점)
@@ -413,7 +413,6 @@ class ScoreBook{
   pt(raw){return Math.round(raw*this.mul/10)*10;}   /* 득점 표시용 (+500 등): 배율을 곱해 10점 단위로 */
   add(raw){const a=raw*this.mul+this.r,p=a>=0?Math.floor(a/10)*10:Math.ceil(a/10)*10;this.r=a-p;this.v=Math.max(0,this.v+p);return p;}   /* 원래 점수 raw × 배율을 더함 · 실제로 더한 점수 반환 */
   set(raw){this.v=scoreUnit(Math.max(0,raw*this.mul));this.r=0;return this.v;}   /* 진행값으로 점수가 정해지는 게임 (004 귀 성장값) */
-  cut(rate){this.v=scoreUnit(this.v*(1-rate));this.r=0;return this.v;}
   get(){return this.v;}
   reset(){this.v=0;this.r=0;}}
 </script>
@@ -759,9 +758,6 @@ class Dodge{
     this.storm={next:60*this.P.storm,ph:'',t:0};}
   score(){return this.pl[0].score;}
   resultText(){return this.pl[0].score.toLocaleString()+'점  ·  LV '+(this.lv+1);}
-  /* 이어하기: 점수·레벨·진행 시간 그대로, 목숨만 다시 채우고 화면의 할 일을 비운 뒤 잠깐 무적 */
-  cont(){const s=this.SB.cut(CONT_CUT);this.over=false;this.pl[0]=this.mkP();this.pl[0].score=s;this.pl[0].inv=150;this.J.setFever(false);
-    this.obj=[];this.fx=[];this.spT=60;this.storm={next:60*this.P.storm,ph:'',t:0};this.ban={t:60,txt:'CONTINUE!'};}
   add(p,n){this.SB.add(n*this.J.mult());p.score=this.SB.get();}   /* 점수 배율은 SCORE_MUL (core/score.js) */
   pt(n){return this.SB.pt(n);}
 
@@ -845,7 +841,7 @@ class Dodge{
     if(p.dead){if(--p.dead===0&&!this.demo){this.over=true;this.J.end();}return;}
     if(p.inv>0)p.inv--;if(p.dcd>0)p.dcd--;if(p.hop>0)p.hop--;if(p.umb>0)p.umb--;
     const dir=(I.h.right?1:0)-(I.h.left?1:0);if(dir)p.face=dir;
-    if(I.p.a&&!p.dash){p.dash=9;p.dcd=0;p.hop=4;this.api.sfx('jump');this.fx.push({t:0,x:p.x,y:DG_FLOOR-4,dust:p.face});
+    if((I.p.a||I.p.b||I.p.c||I.p.d)&&!p.dash){p.dash=9;p.dcd=0;p.hop=4;this.api.sfx('jump');this.fx.push({t:0,x:p.x,y:DG_FLOOR-4,dust:p.face});
       /* 대시 입력: 뒤로 튀는 흙먼지 불똥 + 발밑 고리 + 화면이 진행 방향으로 살짝 밀림 */
       this.J.spark(p.x-p.face*8,DG_FLOOR-3,['#ffffff','#e8f8f0','#bfeaff'],7,{a0:p.face>0?Math.PI:0,spread:1.3,v:2.4,up:.8,g:.1});this.J.ring(p.x,DG_FLOOR-6,'#ffffff',10,8,9);this.J.kick(p.face*1.5,0);}
     if(dir&&dir!==p.ld&&!p.dash&&Math.abs(p.vx)>1.2)this.J.spark(p.x-dir*6,DG_FLOOR-2,['#ffffff','#d8f0f8'],3,{a0:dir>0?Math.PI:0,spread:.8,v:1.4,up:.5,g:.08});p.ld=dir;   /* 방향 전환: 발밑 먼지 */
@@ -868,7 +864,7 @@ class Dodge{
   /* 설명 창 (공통 테마): 이동 · 대시 · 피할 것 · 먹을 것 */
   drawHelp(g){const t=this.hT,S=dgSpr(),L=54,C=140;helpBox(g,t);   /* 공통 설명 창 (네 게임 같은 위치 · 크기) · L = 왼쪽 그림 칸 · C = 오른쪽 글 가운데 */
     helpLever(g,L,86,t);K9(g,'레버로 이동',C,82,'#ffffff','center');
-    helpKey(g,L,116,'a',((t>>3)&3)===0);K9(g,'대시 (휙!)',C,108,'#ffffff','center');
+    helpKey(g,L,116,'abcd'[(t>>4)&3],((t>>3)&1)===0);K9(g,'아무 버튼 = 대시!',C,108,'#ffffff','center');   /* 네 버튼을 돌아가며 보여 줌: 어느 버튼이든 대시 */
     {const o={word:'숙제',w:DG_BAG.w,h:DG_BAG.h};dgDrawTask(g,o,L,128+((t>>3)&1));}K9(g,'할 일은 피해!',C,136,'#ff8a8a','center');
     {const b=CHI.bit0,so=dgImg('soju');if(b&&b.complete)g.drawImage(b,L-36,176);if(so)g.drawImage(so,L-20,168);g.drawImage(S.umb.r,L-8,176);if((t>>3)&1)R(g,L-24,172,2,2,'#ffffff');}
     K9(g,'반짝이는 건 먹기!',C+4,174,'#fff419','center');
@@ -1114,8 +1110,6 @@ class Dance{
   acc(){const c=this.cnt,n=c.perfect+c.great+c.cool+c.bad+c.miss||1;return(c.perfect+c.great*.8+c.cool*.5+c.bad*.2)/n;}
   rank(){const a=this.acc();return a>=.95?'S':a>=.85?'A':a>=.7?'B':a>=.5?'C':'D';}
   resultText(){const c=this.cnt;return`RANK ${this.rank()}  ·  PERFECT ${c.perfect}  GREAT ${c.great}  COOL ${c.cool}  BAD ${c.bad}  MISS ${c.miss}`;}
-  /* 이어하기: 에너지 60 으로 채우고 다음 마디부터 (2마디 카운트 후) · 마지막 마디에서 쓰러졌으면 마지막 마디를 다시 */
-  cont(){this.over=false;this.pl[0].score=this.SB.cut(CONT_CUT);this.en=60;this.stopShellBgm();this.begin(Math.max(0,Math.min(this.ti+1,this.P.turns-1)));}
   /* 시계 */
   now(){return this.snd?DN_SND.ac.currentTime:this.tick/60;}
   begin(turn){/* BGM 파일이 준비됐으면: 곡의 BPM·첫 박 위치로 박자를 맞추고, 마디 수는 곡 길이에 맞춤 */
@@ -1821,6 +1815,21 @@ class Sprout{
   /* 귀: 원본 양파쿵야 잎(위 9줄 = 잎끝, 8번째 줄 = 잎 몸통)을 그대로 늘림. tipY = 잎끝 위치, bottom = 어디까지 줄기를 그릴지 */
   drawEarsAt(g,x0,tipY,bottom,dark){const im=dark?this.darkLeaf():CHI.ykL;if(!im||!im.width)return;const y=Math.round(tipY);
     g.drawImage(im,0,0,51,9,x0,y,51,9);if(bottom>y+9)g.drawImage(im,0,8,51,1,x0,y+9,51,Math.round(bottom-y-9));}
+  /* 귀 상승 이펙트: 연타할수록(최근 1초 연타 수) 진하게 · 귀 줄기마다 투명한 하얀 줄이 아래에서 위로 흐르고, 귀 끝에서 작은 빛이 떠오름
+     줄기 위치는 잎 그림의 몸통 줄(8번째 줄)에서 한 번만 읽음 */
+  earCols(){if(this.ec)return this.ec;const im=CHI.ykL;if(!im||!im.complete||!im.width)return null;const c=mkCanvas(51,1),x=c.getContext('2d');x.drawImage(im,0,8,51,1,0,0,51,1);
+    const D=x.getImageData(0,0,51,1).data,R2=[];let st=-1;for(let i=0;i<=51;i++){const on=i<51&&D[i*4+3]>0;if(on&&st<0)st=i;if(!on&&st>=0){R2.push([st,i]);st=-1;}}return this.ec=R2;}
+  drawEarFx(g,x0,tipY,bottom,t){const n=this.presses?this.presses.length:0;if(n<1)return;const C=this.earCols();if(!C)return;
+    const k=Math.min(1,.35+n/(this.P.fever||14)),span=Math.max(16,bottom-tipY),sp=1.6+k*2.2;g.save();
+    C.forEach(([a,b],s)=>{const w=b-a;if(w<2)return;
+      for(let j=0;j<2;j++){const p=(t*sp+j*span/2+s*9)%span,y=Math.round(bottom-p);   /* 아래에서 위로 쓸고 올라가는 하얀 띠 */
+        for(let r=0;r<12;r++){const yy=y+r;if(yy<=tipY+2||yy>=bottom)continue;g.globalAlpha=(.55*k)*(1-r/12);R(g,x0+a,yy,w,1,'#ffffff');}}
+      for(let j=0;j<3;j++){const L=5+((j*5+s*3)%5),p=(t*(sp+1)+j*span/3+s*13)%span,y=Math.round(bottom-p),x=x0+a+1+((j*2+s)%Math.max(1,w-3)),y0=Math.max(tipY+2,y-L);   /* 빠른 빛줄기 */
+        if(y<=tipY+2)continue;g.globalAlpha=.45+.45*k;R(g,x,y0,2,y-y0,'#ffffff');}});
+    for(let j=0;j<6;j++){const q=(t*(1+k)+j*11)%48,side=j&1?1:-1,x=x0+25+side*(14+((j*7)%9))+Math.round(Math.sin((t+j*30)*.08)*2),y=Math.round(bottom-8-q*((bottom-tipY)/48));   /* 귀 옆으로 떠오르는 빛 알갱이 */
+      g.globalAlpha=(.4+.5*k)*(1-q/48);R(g,x,y,2,2,'#ffffff');}
+    g.globalAlpha=(.35+.4*k)*(.6+.4*Math.sin(t*.3));R(g,x0+21,Math.round(tipY)-6,10,2,'#ffffff');R(g,x0+25,Math.round(tipY)-10,2,10,'#ffffff');   /* 귀 끝 반짝 */
+    g.restore();}
   draw(g){const t=this.tick,bad=this.mode==='bad'&&this.state==='play',st=this.stage(),[ox,oy]=this.J.off(),x0=SP_CX-25;
     const top=SP_OB-65-this.hop,ext=this.shown*SP_PXCM,tipB=top+SP_EARIN-ext-9;   /* 아래 화면 기준 귀 끝 */
     /* ── 화면 전체 ── */
@@ -1829,6 +1838,7 @@ class Sprout{
     for(const o of this.pass)this.drawPass(g,o);if(this.J.fever&&(t&8)){g.globalAlpha=.2;R(g,0,0,224,SP_GROUND,'#ff5ad0');g.globalAlpha=1;}
     const im=bad?this.darkOnion():spBald(),sx=bad?((t>>3)&1?1:0):0;
     if(im){this.drawEarsAt(g,x0+sx,Math.max(SP_TIPMIN,tipB),top+SP_EARIN,bad);g.drawImage(im,x0+sx,top);}   /* 귀 끝이 위쪽에 닿으면 거기 머물고 배경이 흐름 */
+    if(this.earFx&&!bad&&this.state==='play')this.drawEarFx(g,x0+sx,Math.max(SP_TIPMIN,tipB),top+8,t);   /* 무대용: 귀를 타고 오르는 하얀 빛 (earFx 를 켠 경우만) */
     if(bad){for(let k=0;k<5;k++)R(g,SP_CX-14+k*7,top+20+((t>>2)+k)%3,1,8,'#5a6aff');R(g,SP_CX+20,top+22,3,5,'#7fe0ff');R(g,SP_CX+21,top+27,2,2,'#7fe0ff');}
     g.drawImage(spArt().pot,SP_CX-36,SP_GROUND-35);   /* 테라코타 화분 */
     if(this.jk>0){const u=Math.min(1,this.jk/14),x=Math.round(250-(250-188)*u);drawCh(g,'jm','L',x,SP_GROUND+((t>>3)&1),1,0,{});}
@@ -1886,7 +1896,7 @@ class Sprout{
    cls   : 게임 클래스      max  : 최대 인원 (1 또는 2)
    keys  : 조작 안내 — [a] [b] [c] [d] 는 버튼 표시로 바뀜 (패드 A B Y X / 키보드 Z X C V), ' · ' 로 줄 구분 */
 const GAMES=[
-  {no:'001',id:'dodge',rk:'dodge2',name:'할 일 피하기',cls:Dodge,max:1,keys:"레버 ◀ ▶ 이동 · [a] 대시 · 반짝이는 건 먹기"},
+  {no:'001',id:'dodge',rk:'dodge2',name:'할 일 피하기',cls:Dodge,max:1,keys:"레버 ◀ ▶ 이동 · 아무 버튼 = 대시 · 반짝이는 건 먹기"},
   {no:'002',id:'whack',name:'스트레스 뿅망치',cls:Whack,max:1,ch:'yk',side:WK_SIDE,keys:"[a] 위  [b] 오른쪽  [c] 왼쪽  [d] 아래 · 가운데 = [a]+[b] 같이! · 가짜 양파는 때리지 마!"},
   {no:'003',id:'dance',rk:'dance2',name:'쿵야 온 더 스테이지',cls:Dance,max:1,keys:"[a] [b] [c] [d] 커맨드를 순서대로 · 게이지가 차기 전에!"},
   {no:'004',id:'grow',rk:'grow2',name:'기묘한 양파실험',cls:Sprout,max:1,ch:'yk',keys:"[a] [b] 번갈아 마구 연타 · 나쁜말 모드엔 더 빨리!"}];
@@ -1987,7 +1997,7 @@ const Title={t:0,run:[],start(){this.t=0;this.run=CAST.map((C,i)=>({id:C.id,x:TT
 </script>
 <script data-src="shell.js">
 /* =========================================================
-   셸: 사운드 · 입력 · 런처 · 일시정지 · 이어하기
+   셸: 사운드 · 입력 · 런처 · 일시정지 · 결과 창
    ========================================================= */
 const $=id=>document.getElementById(id);
 /* 버튼 표기: 노란 원 = 패드, 네모 = 키보드 */
@@ -2075,7 +2085,7 @@ function navP(k){const h=PIN[0].h[k];if(!h){rep[k]=0;return false;}rep[k]=(rep[k
 const anyP=k=>PIN[0].p[k];
 
 /* ---- 상태 ---- */
-let mode='launcher',sel=0,page=0,game=null,gi=0,demo=null,demoI=-1,demoCv=null,dctx=null,contT=0,unlocked=false;
+let mode='launcher',sel=0,page=0,game=null,gi=0,demo=null,demoI=-1,demoCv=null,dctx=null,unlocked=false;
 let ovItems=[],ovSel=0,ovCancel=null,hintT=0;
 const PER=5,pv=$('pv'),pg=pv.getContext('2d'),gc=$('gc');let gg=gc.getContext('2d');
 const API={hi:()=>rkTop(GAMES[gi]),bgmRate:r=>AU.rate(r),sfx:n=>{AU.sfx(n);if(n==='clear'||n==='alarm')AU.jingle(1600);},mouse:null};  /* 게임 중 마우스 입력 사용 안 함 */
@@ -2170,22 +2180,19 @@ function setupCanvas(){const dev=stageDev();
 function upGame(){
   if(PIN[0].p.start||escP){openPause();return;}
   game.update(PIN);
-  if(game.score)best=game.score();   /* 이어하기 차감 후 점수가 그대로 랭킹에 반영 */
-  if(game.exit){endSession();return;}
+  if(game.score)best=game.score();
+  if(game.exit){goMain();return;}
   if(game.cleared){finish(true);return;}
   if(hintPend&&game.state==='play'){hintPend=false;$('hint').style.opacity=1;hintT=60*6;}
   if(hintT>0&&--hintT===0)$('hint').style.opacity=0;
-  if(game.over&&!DIFF.cont){finish(false);return;}   /* DIFF.cont=false 로 바꾸면 이어하기 없음 */
-  if(game.over){$('tbadge').hidden=true;AU.duck(.4);mode='cont';contT=0;showMenu('GAME OVER','이어할까요? 버튼으로 골라 주세요',[['이어하기 (점수 -'+Math.round(CONT_CUT*100)+'%)',doCont],['메인으로',endSession]],null);}
+  if(game.over){finish(false);return;}   /* 이어하기 없음 */
   else if(performance.now()-lastInput>IDLE_GAME){toLauncher();showTitle();}}
-/* 결과 · 이어하기 창은 자동으로 넘어가지 않음 → 버튼으로 확인해야 다음으로 (창이 뜬 직후 0.5초는 입력 무시: 게임 중 연타가 바로 넘기지 않게)
+/* 결과 창은 자동으로 넘어가지 않음 → 버튼으로 확인해야 다음으로 (창이 뜬 직후 0.5초는 입력 무시: 게임 중 연타가 바로 넘기지 않게)
    자리를 아주 오래 비웠을 때(IDLE_GAME, 무입력)만 정리 → 부스에서 화면이 멈춰 있지 않게 */
 const POP_LOCK=30;
 function finish(clear){logEvent(GAMES[gi].id,'finish');mode='result';resT=0;$('tbadge').hidden=true;AU.sfx(clear?'clear':'ko');
-  showMenu(game.endTitle||(clear?'CLEAR!':'GAME OVER'),(game.resultText?game.resultText():''),[['확인',endSession]],null);}
-function upResult(){if(performance.now()-lastInput>IDLE_GAME){endSession();return;}if(++resT<POP_LOCK)return;upMenu();}
-function doCont(){AU.sfx('start');hideOv();AU.duck(1);game.cont();mode='game';touch();}
-function upCont(){if(performance.now()-lastInput>IDLE_GAME){endSession();return;}if(++contT<POP_LOCK)return;upMenu();}
+  showMenu(game.endTitle||(clear?'CLEAR!':'GAME OVER'),(game.resultText?game.resultText():''),best>0?[['랭킹 입력',goRank],['메인으로',goMain]]:[['메인으로',goMain]],null);}   /* 랭킹 입력 = 예전 이어하기 자리 */
+function upResult(){if(performance.now()-lastInput>IDLE_GAME){goMain();return;}if(++resT<POP_LOCK)return;upMenu();}
 /* =========================================================
    랭킹: 게임별 TOP 10 (아이디 + 점수 + 날짜), 브라우저/앱 저장소(localStorage)에 보관
    ========================================================= */
@@ -2195,8 +2202,8 @@ function upCont(){if(performance.now()-lastInput>IDLE_GAME){endSession();return;
    데이터: {v:1, g:게임명, r:내 순번, d:날짜, l:[[아이디(최대 12자),점수]×10]} */
 const SHARE_URL='https://ky-arcade.koongya.workers.dev/share.html';   // 예) 'https://아이디.github.io/ky-arcade/share.html'
 function b64u(t){return btoa(unescape(encodeURIComponent(t))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');}
-function shareData(G,L,hi){const d=new Date(L[hi].d),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();
-  return SHARE_URL+'#'+b64u(JSON.stringify({v:1,g:G.name,r:hi,d:ds,l:L.map(e=>[[...e.n].slice(0,12).join(''),e.s])}));}
+function shareData(G,L,hi,o=0){const d=new Date(L[hi].d),ds=d.getFullYear()+'.'+(d.getMonth()+1)+'.'+d.getDate();   /* o = 목록 맨 윗줄 순위 - 1 (10위 밖 기록) */
+  return SHARE_URL+'#'+b64u(JSON.stringify({v:1,g:G.name,r:hi,o,d:ds,l:L.map(e=>[[...e.n].slice(0,12).join(''),e.s])}));}
 /* 쿵야 QR: 오류 복원 Q(25%)로 만들고 가운데에 양파쿵야·주먹밥쿵야를 넣음
    · 데이터 칸은 진한 남색, 모서리 위치 표시는 양파 초록/주먹밥 김색 → 밝은 배경과 대비를 유지해 인식률 보장
    · 가운데 캐릭터 영역은 가로세로 24%(면적 약 6%, Q 등급 복원 범위 25% 안) */
@@ -2223,9 +2230,12 @@ function rkLoad(){try{const d=JSON.parse(localStorage.getItem(RK_KEY)||'{}');if(
 const RK_TOP={};function rkTop(G){const id=rkId(G);if(!(id in RK_TOP)){const L=rkList(id);RK_TOP[id]=L[0]?L[0].s:0;}return RK_TOP[id];}
 function rkSave(d){for(const k in RK_TOP)delete RK_TOP[k];RK_MEM=d;try{localStorage.setItem(RK_KEY,JSON.stringify(d));}catch(e){}}
 const rkId=G=>G.rk||G.id;   /* rk = 점수 배율을 바꾼 게임의 새 랭킹 키 (옛 기록은 그대로 남겨 둠) */   /* 단일 난이도: 게임당 랭킹 하나 */
-function rkList(id){const L=rkLoad()[id];return(Array.isArray(L)?L:[]).slice().sort((a,b)=>b.s-a.s).slice(0,10);}
-function rkRank(id,sc){if(!(sc>0))return 0;const L=rkList(id);let r=L.findIndex(e=>sc>e.s);if(r<0)r=L.length;return r<10?r+1:0;}
-function rkAdd(id,n,sc){const d=rkLoad(),L=Array.isArray(d[id])?d[id]:[],e={n,s:sc,d:Date.now()};L.push(e);L.sort((a,b)=>b.s-a.s);d[id]=L.slice(0,10);rkSave(d);return d[id].indexOf(e);}
+/* 랭킹은 TOP 10 밖 기록도 모두 저장 (게임당 최대 RK_CAP개) → 10위 밖도 내 순위 · 점수를 보여 줌. 메인 화면 표는 TOP 10 */
+const RK_CAP=2000;
+function rkAll(id){const L=rkLoad()[id];return(Array.isArray(L)?L:[]).slice().sort((a,b)=>b.s-a.s);}
+function rkList(id){return rkAll(id).slice(0,10);}
+function rkRank(id,sc){if(!(sc>0))return 0;const L=rkAll(id);let r=L.findIndex(e=>sc>e.s);if(r<0)r=L.length;return r+1;}
+function rkAdd(id,n,sc){const d=rkLoad(),L=Array.isArray(d[id])?d[id]:[],e={n,s:sc,d:Date.now()};L.push(e);L.sort((a,b)=>b.s-a.s);d[id]=L.slice(0,RK_CAP);rkSave(d);return d[id].indexOf(e);}
 const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 /* 욕설 · 비방 방지: 아이디에 아래 단어가 들어 있으면 등록할 수 없음 (추가는 이 목록에 그대로 적으면 됨)
    공백 · 숫자 · 기호를 빼고 비교 → "씨 1 발", "f.u.c.k" 도 걸러짐 · 영문은 0→o 1→i 3→e 4→a 5→s @→a $→s 로 바꿔서도 비교 */
@@ -2242,7 +2252,7 @@ const BAD_MSG='사용할 수 없는 단어가 들어 있어요. 다른 아이디
 /* 중복 아이디 방지: 이 게임 랭킹(TOP 10)에 이미 있는 아이디는 등록 불가 · 대소문자 · 띄어쓰기는 구분함 (게임마다 랭킹이 따로라 다른 게임에서는 같은 아이디 사용 가능) */
 const DUP_MSG='이미 랭킹에 있는 아이디예요. 다른 아이디를 입력해 주세요';
 const nmKey=n=>String(n||'').trim();   /* 대소문자 · 띄어쓰기까지 똑같아야 중복 (앞뒤 공백만 무시) */
-function dupName(n){const k=nmKey(n);return!!k&&rkList(rkId(GAMES[gi])).some(e=>nmKey(e.n)===k);}
+function dupName(n){const k=nmKey(n);return!!k&&rkAll(rkId(GAMES[gi])).some(e=>nmKey(e.n)===k);}
 /* 아이디를 비워 두면 PLAYER · PLAYER2 · PLAYER3 … 중 랭킹에 없는 이름 */
 function autoName(){for(let i=1;;i++){const n='PLAYER'+(i>1?i:'');if(!dupName(n))return n;}}
 /* 내 기록 아이디 자동 스크롤: 방금 등록한 기록(RK_ME[랭킹 키] = 등록 시각)만 칸보다 길면 좌우로 흘려 끝까지 보여 줌.
@@ -2252,39 +2262,70 @@ const nmHTML=(n,me)=>me?`<span class="mq">${esc(n)}</span>`:esc(n);
 function mqApply(root){requestAnimationFrame(()=>{root.querySelectorAll('.mq').forEach(m=>{const box=m.parentElement,cs=getComputedStyle(box),
     avail=box.clientWidth-parseFloat(cs.paddingLeft||0)-parseFloat(cs.paddingRight||0),over=Math.ceil(m.offsetWidth-avail);
   if(avail>0&&over>1){m.style.setProperty('--mqx',-(over+2)+'px');m.style.setProperty('--mqd',(2.4+over/40).toFixed(1)+'s');m.classList.add('go');}else m.classList.remove('go');});});}
-/* 게임이 끝나면: 순위권 점수면 아이디 입력 → 랭킹표 → 메인 */
-function endSession(){const G=GAMES[gi];rkQ=[];if(rkRank(rkId(G),best))rkQ.push({s:best});
-  toLauncher();if(rkQ.length)nextName();}
-const NCH='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._'.split('').concat(['←','OK']),NCOL=10;
+/* 게임이 끝나면: [랭킹 입력] → 아이디 입력 → 랭킹표(내 위 4명 · 아래 5명) → 메인 / [메인으로] → 바로 메인 */
+function goMain(){rkQ=[];toLauncher();}
+function goRank(){const s=best;rkQ=[];toLauncher();if(s>0){rkQ.push({s});nextName();}}
+
+/* 아이디 글자판 (레버 · 버튼만으로 입력): 한글 · 영문 두 판, '영문' / '한글' 칸으로 바꿈 · 한글은 자음 · 모음을 고르면 글자로 모아짐 (ㄱ ㅏ ㄴ → 간) */
+const NCH_EN='ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._'.split('').concat(['한글','←','OK']),
+  NCH_KO='ㄱㄴㄷㄹㅁㅂㅅㅇㅈㅊㅋㅌㅍㅎㄲㄸㅃㅆㅉ'.split('').concat(['␣']).concat('ㅏㅑㅓㅕㅗㅛㅜㅠㅡㅣㅐㅒㅔㅖㅘㅙㅚㅝㅞㅟ'.split('')).concat(['ㅢ','영문','←','OK']),NCOL=10;
+const nchs=()=>nm&&nm.kb==='en'?NCH_EN:NCH_KO;
+/* 한글 모아쓰기: 자모 목록 → 글자 (겹모음 ㅗ+ㅏ=ㅘ · 겹받침 ㄱ+ㅅ=ㄳ · 받침 뒤 모음이면 받침을 다음 글자로) */
+const HG_CHO='ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ',HG_JUNG='ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ',
+  HG_JONG=['','ㄱ','ㄲ','ㄳ','ㄴ','ㄵ','ㄶ','ㄷ','ㄹ','ㄺ','ㄻ','ㄼ','ㄽ','ㄾ','ㄿ','ㅀ','ㅁ','ㅂ','ㅄ','ㅅ','ㅆ','ㅇ','ㅈ','ㅊ','ㅋ','ㅌ','ㅍ','ㅎ'],
+  HG_VV={'ㅗㅏ':'ㅘ','ㅗㅐ':'ㅙ','ㅗㅣ':'ㅚ','ㅜㅓ':'ㅝ','ㅜㅔ':'ㅞ','ㅜㅣ':'ㅟ','ㅡㅣ':'ㅢ'},
+  HG_CC={'ㄱㅅ':'ㄳ','ㄴㅈ':'ㄵ','ㄴㅎ':'ㄶ','ㄹㄱ':'ㄺ','ㄹㅁ':'ㄻ','ㄹㅂ':'ㄼ','ㄹㅅ':'ㄽ','ㄹㅌ':'ㄾ','ㄹㅍ':'ㄿ','ㄹㅎ':'ㅀ','ㅂㅅ':'ㅄ'};
+function hgCompose(seq){let out='',c=null,v=null,jp=[];
+  const syl=()=>c!=null&&v!=null?String.fromCharCode(0xAC00+(HG_CHO.indexOf(c)*21+HG_JUNG.indexOf(v))*28+HG_JONG.indexOf(jp.length===2?HG_CC[jp[0]+jp[1]]:jp[0]||'')):(c!=null?c:'')+(v!=null?v:'');
+  const flush=()=>{out+=syl();c=v=null;jp=[];};
+  for(const t of seq){
+    if(!HG_JUNG.includes(t)){   /* 자음 */
+      if(c!=null&&v!=null){if(!jp.length&&HG_JONG.includes(t)){jp=[t];continue;}if(jp.length===1&&HG_CC[jp[0]+t]){jp.push(t);continue;}}
+      flush();c=t;continue;}
+    /* 모음 */
+    if(c!=null&&v!=null&&jp.length){const nc=jp.pop();flush();c=nc;v=t;continue;}   /* 받침이 다음 글자 첫소리로 */
+    if(v!=null&&!jp.length&&HG_VV[v+t]){v=HG_VV[v+t];continue;}
+    if(c!=null&&v==null){v=t;continue;}
+    flush();v=t;}
+  flush();return out;}
 function nextName(){const q=rkQ.shift();if(!q){mode='launcher';$('rk').hidden=true;return;}
-  nm={s:q.s,rank:rkRank(rkId(GAMES[gi]),q.s),cur:0};mode='name';nm.t0=performance.now();AU.sfx('power');drawName();$('rk').hidden=false;if(!IS_MOB)setTimeout(()=>{const el=$('rkIn');if(el)el.focus();},30);}   /* 모바일: 자동 포커스 안 함 → 입력창을 직접 눌렀을 때만 키보드 */
+  nm={s:q.s,rank:rkRank(rkId(GAMES[gi]),q.s),cur:0,kb:'ko',pre:'',jam:[]};mode='name';nm.t0=performance.now();AU.sfx('power');drawName();$('rk').hidden=false;if(!IS_MOB)setTimeout(()=>{const el=$('rkIn');if(el)el.focus();},30);}   /* 모바일: 자동 포커스 안 함 → 입력창을 직접 눌렀을 때만 키보드 */
 function drawName(){const G=GAMES[gi];
   $('rkBox').innerHTML=`<button class="rk-close fr-item" id="rkClose">닫기 ✕</button><h2 class="ol">NEW RECORD!</h2><p class="rk-sub">${esc(G.name)} · ${nm.rank}위 · <b>${nm.s.toLocaleString()}</b>점</p>
   <input id="rkIn" class="rk-in" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="아이디를 입력하세요"><p class="rk-err" id="rkErr"></p>
-  <div class="rk-grid">${NCH.map((c,i)=>`<button class="${i===nm.cur?'on':''}" data-i="${i}" tabindex="-1">${c}</button>`).join('')}</div>
-  <p class="rk-help">${IS_MOB?'입력창을 누르면 휴대폰 키보드로 입력(한글 가능) · 키보드의 <b>확인</b> 또는 글자판 <b>OK</b>로 등록<br>등록하지 않으려면 <b>닫기</b> 버튼':'키보드로 입력(한글 가능) · <b>Enter</b> 등록 · <b>ESC</b> 건너뛰기<br>'+keyHTML('레버로 글자 고르기 · [a] 입력 · [b] 지우기 · <b>START</b> 등록')}</p>`;
-  $('rkClose').onmousedown=ev=>{ev.preventDefault();nameSkip();};$('rkIn').oninput=nameCheck;
-  $('rkBox').querySelectorAll('.rk-grid button').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();nm.cur=+b.dataset.i;paintGrid();namePick();});   /* 글자판 버튼만 (닫기 버튼 제외) */}
+  <div class="rk-grid">${gridHTML()}</div>
+  <p class="rk-help">${IS_MOB?'입력창을 누르면 휴대폰 키보드로 입력(한글 가능) · 키보드의 <b>확인</b> 또는 글자판 <b>OK</b>로 등록<br>등록하지 않으려면 <b>닫기</b> 버튼':keyHTML('레버로 글자 고르기 · [a] 입력 · [b] 지우기 · <b>START</b> 등록 · [d] 건너뛰기')+'<br>한글: 자음 · 모음을 차례로 고르면 글자가 됨 · <b>영문</b>/<b>한글</b> 칸으로 바꾸기'}</p>`;
+  $('rkClose').onmousedown=ev=>{ev.preventDefault();nameSkip();};$('rkIn').oninput=()=>{nm.pre=$('rkIn').value;nm.jam=[];nameCheck();};   /* 키보드로 고치면 모아쓰던 글자는 확정 */
+  bindGrid();}
+function gridHTML(){return nchs().map((c,i)=>`<button class="${i===nm.cur?'on':''}${c.length>1?' wd':''}" data-i="${i}" tabindex="-1">${c}</button>`).join('');}
+function bindGrid(){$('rkBox').querySelectorAll('.rk-grid button').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();nm.cur=+b.dataset.i;paintGrid();namePick();});}   /* 글자판 버튼만 (닫기 버튼 제외) */
 function nameCheck(){const el=$('rkIn'),b=badName(el.value),d=!b&&dupName(el.value.trim());el.classList.toggle('bad',b||d);$('rkErr').textContent=b?BAD_MSG:d?DUP_MSG:'';return b?'bad':d?'dup':'';}
 function paintGrid(){$('rkBox').querySelectorAll('.rk-grid button').forEach((b,i)=>b.classList.toggle('on',i===nm.cur));}
-function nameType(c){if(typeof c!=='string')return;const el=$('rkIn');if([...el.value].length>=12){AU.sfx('block');return;}el.value+=c;nameCheck();AU.sfx('move');}
-function nameDel(){const el=$('rkIn');if(el.value){el.value=[...el.value].slice(0,-1).join('');nameCheck();AU.sfx('block');}}
-function namePick(){const c=NCH[nm.cur];if(c==='←')nameDel();else if(c==='OK')nameOK();else nameType(c);}
+/* 입력값 = 확정된 글자(pre) + 모으는 중인 한글(jam) */
+function nameSet(v){const el=$('rkIn');el.value=v;nameCheck();}
+function nameCommit(){nm.pre=$('rkIn').value;nm.jam=[];}
+function nameType(c){if(typeof c!=='string')return;if(c==='␣')c=' ';
+  if(HG_CHO.includes(c)||HG_JUNG.includes(c)){const j=nm.jam.concat([c]),v=nm.pre+hgCompose(j);if([...v].length>12){AU.sfx('block');return;}nm.jam=j;nameSet(v);AU.sfx('move');return;}
+  nameCommit();const el=$('rkIn');if([...el.value].length>=12){AU.sfx('block');return;}nm.pre=el.value+c;nameSet(nm.pre);AU.sfx('move');}
+function nameDel(){if(nm.jam.length){nm.jam.pop();nameSet(nm.pre+hgCompose(nm.jam));AU.sfx('block');return;}   /* 모으는 중이면 자모 하나씩 */
+  const el=$('rkIn');if(el.value){nm.pre=[...el.value].slice(0,-1).join('');nameSet(nm.pre);AU.sfx('block');}}
+function nameKb(){nameCommit();nm.kb=nm.kb==='ko'?'en':'ko';nm.cur=nchs().length-3;$('rkBox').querySelector('.rk-grid').innerHTML=gridHTML();bindGrid();AU.sfx('select');}   /* 판을 바꿔도 커서는 바꾸기 칸에 */
+function namePick(){const c=nchs()[nm.cur];if(c==='←')nameDel();else if(c==='OK')nameOK();else if(c==='한글'||c==='영문')nameKb();else nameType(c);}
 function nameSkip(){if(mode!=='name')return;$('rkIn').blur();AU.sfx('block');$('rk').hidden=true;if(rkQ.length)nextName();else{mode='launcher';renderList();}}
-function nameOK(){if(mode!=='name')return;{const why=nameCheck();if(why){const e=$('rkErr'),el=$('rkIn');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');if(why==='bad'){el.value='';el.classList.remove('bad');}AU.sfx('block');if(!IS_MOB)el.focus();return;}}   /* 금칙어: 입력을 지우고 다시 · 중복: 입력은 남겨 두고 고쳐서 다시 */
-  const G=GAMES[gi],n=$('rkIn').value.trim()||autoName(),idx=rkAdd(rkId(G),n,nm.s),me=rkList(rkId(G))[idx];if(me)RK_ME[rkId(G)]=me.d;submitScore(n,nm.s);$('rkIn').blur();AU.sfx('clear');showRank(gi,idx,0);}   /* QR 화면은 시간 제한 없음: 버튼을 눌러야 닫힘 */
+function nameOK(){if(mode!=='name')return;{const why=nameCheck();if(why){const e=$('rkErr'),el=$('rkIn');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');if(why==='bad'){el.value='';nm.pre='';nm.jam=[];el.classList.remove('bad');}AU.sfx('block');if(!IS_MOB)el.focus();return;}}   /* 금칙어: 입력을 지우고 다시 · 중복: 입력은 남겨 두고 고쳐서 다시 */
+  const G=GAMES[gi],n=$('rkIn').value.trim()||autoName(),idx=rkAdd(rkId(G),n,nm.s),me=rkAll(rkId(G))[idx];if(me)RK_ME[rkId(G)]=me.d;submitScore(n,nm.s);$('rkIn').blur();AU.sfx('clear');showRank(gi,idx,0);}   /* QR 화면은 시간 제한 없음: 버튼을 눌러야 닫힘 */
 function upName(){if(performance.now()-lastInput>IDLE_GAME){$('rkIn').blur();$('rk').hidden=true;rkQ=[];showTitle();return;}   /* 자리를 비우면 첫 장면으로 */
-let c=nm.cur;const r=Math.floor(c/NCOL),q=c%NCOL,rows=Math.ceil(NCH.length/NCOL);   /* 패드 전용 (키보드는 입력창) */
+let c=nm.cur;const N=nchs().length,r=Math.floor(c/NCOL),q=c%NCOL,rows=Math.ceil(N/NCOL);   /* 패드 전용 (키보드는 입력창) */
   if(navP('left'))c=r*NCOL+(q+NCOL-1)%NCOL;if(navP('right'))c=r*NCOL+(q+1)%NCOL;
   if(navP('up'))c=((r+rows-1)%rows)*NCOL+q;if(navP('down'))c=((r+1)%rows)*NCOL+q;
-  c=Math.min(c,NCH.length-1);if(c!==nm.cur){nm.cur=c;AU.sfx('move');paintGrid();}
+  c=Math.min(c,N-1);if(c!==nm.cur){nm.cur=c;AU.sfx('move');paintGrid();}
   if(anyP('a'))namePick();else if(anyP('b'))nameDel();else if(anyP('start'))nameOK();else if(anyP('d'))nameSkip();}
 /* 랭킹표 (hi=방금 등록한 순번, t>0이면 자동으로 닫힘) */
-function showRank(g,hi=-1,t=0){const G=GAMES[g],L=rkList(rkId(G));mode='rank';rkT=t;
+function showRank(g,hi=-1,t=0){const G=GAMES[g],A=rkAll(rkId(G)),o=hi<4?0:Math.max(0,Math.min(hi-4,A.length-10)),L=A.slice(o,o+10);hi=hi>=0?hi-o:-1;mode='rank';rkT=t;   /* 방금 등록한 기록: 위 4명 · 아래 5명 (o = 맨 윗줄 순위 - 1) */
   const rows=Array.from({length:10},(_,i)=>{const e=L[i],d=e?new Date(e.d):null;
-    return `<tr class="${i===hi?'hi':''}"><td>${i+1}</td><td class="nm"><span class="nmw">${e?nmHTML(e.n,i===hi):'---'}</span></td><td class="sc">${e?e.s.toLocaleString():''}</td><td class="dt">${d?(d.getMonth()+1)+'/'+d.getDate():''}</td></tr>`;}).join('');
-  const e=hi>=0?L[hi]:null,url=e&&SHARE_URL?shareData(G,L,hi):'',qr=url&&!IS_MOB?qrImg(url):'';   /* 모바일: QR 대신 같은 주소를 여는 버튼 */
-  $('rkBox').innerHTML=`<h2 class="ol">${esc(G.name)} 랭킹</h2><div class="rk-wrap"><table class="rk-tbl"><tr><th>순위</th><th>아이디</th><th>점수</th><th>날짜</th></tr>${rows}</table>
+    return `<tr class="${i===hi?'hi':''}"><td>${o+i+1}</td><td class="nm"><span class="nmw">${e?nmHTML(e.n,i===hi):'---'}</span></td><td class="sc">${e?e.s.toLocaleString():''}</td><td class="dt">${d?(d.getMonth()+1)+'/'+d.getDate():''}</td></tr>`;}).join('');
+  const e=hi>=0?L[hi]:null,url=e&&SHARE_URL?shareData(G,L,hi,o):'',qr=url&&!IS_MOB?qrImg(url):'';   /* 모바일: QR 대신 같은 주소를 여는 버튼 */
+  $('rkBox').innerHTML=`<h2 class="ol">${esc(G.name)} 랭킹${hi>=0?` <small class="rk-my">내 순위 ${o+hi+1}위</small>`:''}</h2><div class="rk-wrap"><table class="rk-tbl"><tr><th>순위</th><th>아이디</th><th>점수</th><th>날짜</th></tr>${rows}</table>
   ${IS_MOB&&url?`<div class="rk-qr"><b>내 기록</b><button class="fr-item rk-share" id="rkShare">기록 이미지 저장</button><span>새 탭에서 내 기록이 표시된<br>랭킹 이미지를 저장할 수 있어요</span></div>`
     :qr?`<div class="rk-qr"><b>기록 이미지 저장</b><img src="${qr}" alt="랭킹 이미지 QR"><span>휴대폰 카메라로 찍으면<br>내 기록이 표시된 랭킹 이미지를<br>저장할 수 있어요</span></div>`
     :e?`<div class="rk-qr off"><b>기록 이미지 저장</b><span>공유 페이지 주소(SHARE_URL)를<br>설정하면 QR이 표시됩니다</span></div>`:''}</div>
@@ -2330,7 +2371,7 @@ function upMenu(){const adj=ovItems[ovSel]&&ovItems[ovSel][2];if(adj){if(navP('l
   if(navP('down')){ovSel=(ovSel+1)%ovItems.length;paintOv();AU.sfx('move');}
   if(anyP('a')||anyP('start')){AU.sfx('select');ovItems[ovSel][1]();}
   else if((anyP('b')||escP)&&ovCancel)ovCancel();}
-function openPause(){mode='pause';AU.duck(.3);AU.sfx('select');showMenu('일시정지','',[['계속하기',resume],['처음부터',restart],['메인으로',endSession]],resume);}
+function openPause(){mode='pause';AU.duck(.3);AU.sfx('select');showMenu('일시정지','',[['계속하기',resume],['처음부터',restart],['메인으로',goMain]],resume);}
 function resume(){hideOv();mode='game';AU.duck(1);touch();}
 function restart(){hideOv();playT=0;best=0;startRun();AU.bgm(true);game=new GAMES[gi].cls(API,false,{ch:CHSEL});setupCanvas();mode='game';touch();}
 /* 볼륨 표시 · 조절 (설정 메뉴): 5칸 막대 + % · ◀ ▶ 로 20% 씩 · 결정 버튼은 올리다가 100% 다음 0% */
@@ -2349,14 +2390,14 @@ $('stage').addEventListener('contextmenu',e=>e.preventDefault());
 addEventListener('mousemove',touch);
 
 /* ---- 화면 맞춤 · 루프 ---- */
-function fit(){if(IS_MOB&&typeof mobFit==='function')mobFit();else{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}
+function fit(){if(IS_MOB&&typeof mobFit==='function')mobFit();else{const s=Math.min(innerWidth/1280,innerHeight/720);$('stage').style.transform=`translate(-50%,-50%) scale(${s})`;}document.body.classList.add('rdy');
   if(typeof game!=='undefined'&&game)setupCanvas();setupPreview();if(typeof sizeCut==='function'&&mode==='title')sizeCut();}   /* 모바일: mobFit이 노치·하단 바(safe-area)를 피해 스테이지를 맞춤 */
 addEventListener('resize',fit);fit();
 setInterval(()=>{const d=new Date();$('clock').textContent=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
   $('pd1').classList.toggle('on',padCount>0);},1000);
 function frame(){poll();
   if((mode==='pause'||mode==='settings'||mode==='csel')&&performance.now()-lastInput>IDLE_GAME){$('csel').hidden=true;toLauncher();showTitle();escP=false;return;}   /* 자리를 비우면 첫 장면으로 */
-  if(mode==='title'){if(unlocked)upTitle();}else if(mode==='launcher')upLauncher();else if(mode==='game')upGame();else if(mode==='cont')upCont();else if(mode==='result')upResult();else if(mode==='name')upName();else if(mode==='rank')upRank();else if(mode==='csel')upChar();else upMenu();
+  if(mode==='title'){if(unlocked)upTitle();}else if(mode==='launcher')upLauncher();else if(mode==='game')upGame();else if(mode==='result')upResult();else if(mode==='name')upName();else if(mode==='rank')upRank();else if(mode==='csel')upChar();else upMenu();
   escP=false;}
 function render(){if(SNAP.size)snapNow();if(mode==='title'){drawCut();return;}if(mode==='launcher'||mode==='settings'||mode==='name'||mode==='rank')drawPreview();else if(game){game.sidePanel=!!(SIDE&&SIDE.c.offsetWidth&&!$('sideR').hidden);gg.setTransform(CS,0,0,CS,0,0);game.draw(gg);scan();
     if(game.sidePanel){const S=SIDE;S.g.setTransform(1,0,0,1,0,0);S.g.clearRect(0,0,S.c.width,S.c.height);S.g.setTransform(S.N,0,0,S.N,0,0);game.drawSidePanel(S.g,S.W,S.H);}}}

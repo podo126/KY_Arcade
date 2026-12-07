@@ -46,7 +46,7 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
     D=decode(location.hash.slice(1));
     if(!D||D.v!==1||!Array.isArray(D.l))throw 0;
     D.g=String(D.g||'').slice(0,30);D.d=String(D.d||'').slice(0,12);
-    D.r=Number.isInteger(D.r)&&D.r>=0&&D.r<10?D.r:-1;
+    D.r=Number.isInteger(D.r)&&D.r>=0&&D.r<10?D.r:-1;D.o=Number.isInteger(D.o)&&D.o>=0&&D.o<100000?D.o:0;   /* o = 목록 맨 윗줄 순위 - 1 (10위 밖 기록이면 내 기록 주변 10줄) */
     D.l=D.l.slice(0,10).map(e=>[[...String(e&&e[0]||'')].slice(0,12).join(''),Math.max(0,Math.floor(Number(e&&e[1])||0))]);
   }catch(e){fail();return;}
 
@@ -68,19 +68,19 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
     g.fillStyle=INK;g.fillRect(px-4,top-4,pw+8,rh*10+8+28);
     g.fillStyle='#fff';g.fillRect(px,top,pw,rh*10+28);
     g.fillStyle='#0a6fa0';g.fillRect(px+4,top+4,pw-8,rh*10+20);
-    txt('RANK',px+14,top+8,16,PF,'#00ccf3','left',false);
-    txt('NAME',px+70,top+8,16,PF,'#00ccf3','left',false);
+    txt('RANK',px+10,top+8,16,PF,'#00ccf3','left',false);
+    txt('NAME',px+78,top+8,16,PF,'#00ccf3','left',false);
     txt('SCORE',px+pw-14,top+8,16,PF,'#00ccf3','right',false);
     for(let i=0;i<10;i++){
       const y=top+28+i*rh,e=D.l[i],me=i===D.r;
       if(me){g.fillStyle='#fff419';g.fillRect(px+4,y,pw-8,rh);}
       const col=me?'#000':'#fff';
-      txt(String(i+1).padStart(2,'0'),px+14,y+12,16,PF,col,'left',false);
-      txt(e?fit(e[0],pw-84-(e[1].toLocaleString('ko-KR').length*8)-14,16):'---',px+70,y+12,16,KR,col,'left',false);   /* 이름이 길면 점수와 닿기 전에 … 로 줄임 */
+      txt(String(D.o+i+1).padStart(2,'0'),px+10,y+12,16,PF,col,'left',false);
+      txt(e?fit(e[0],pw-92-(e[1].toLocaleString('ko-KR').length*8)-14,16):'---',px+78,y+12,16,KR,col,'left',false);   /* 이름이 길면 점수와 닿기 전에 … 로 줄임 */
       txt(e?e[1].toLocaleString('ko-KR'):'',px+pw-14,y+12,16,PF,col,'right',false);
     }
     const by=top+28+rh*10+24;
-    if(D.r>=0)txt('내 순위 '+(D.r+1)+'위',W/2,by-4,32,KR,'#fff419','center');
+    if(D.r>=0)txt('내 순위 '+(D.o+D.r+1)+'위',W/2,by-4,32,KR,'#fff419','center');
     txt(D.d,W/2,by+38,16,PF,'#fff','center');
     const url=c.toDataURL('image/png');
     const isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
