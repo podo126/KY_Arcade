@@ -2239,9 +2239,9 @@ function badName(s){s=String(s||'').toLowerCase();const a=s.replace(/[^a-z가-�
   return BAD_WORDS.some(w=>a.includes(w)||(/^[a-z]+$/.test(w)&&b.includes(w)))||BAD_EXACT.includes(a)||BAD_EXACT.includes(b);}
 const BAD_EXACT=['한남','애자','병자','fag'];   /* 이름에도 들어가는 낱말: 아이디 전체가 이 낱말일 때만 막음 (한남희 · 이애자 등은 통과) */
 const BAD_MSG='사용할 수 없는 단어가 들어 있어요. 다른 아이디를 입력해 주세요';
-/* 중복 아이디 방지: 이 게임 랭킹(TOP 10)에 이미 있는 아이디는 등록 불가 · 대소문자 · 띄어쓰기는 구분하지 않음 (게임마다 랭킹이 따로라 다른 게임에서는 같은 아이디 사용 가능) */
+/* 중복 아이디 방지: 이 게임 랭킹(TOP 10)에 이미 있는 아이디는 등록 불가 · 대소문자 · 띄어쓰기는 구분함 (게임마다 랭킹이 따로라 다른 게임에서는 같은 아이디 사용 가능) */
 const DUP_MSG='이미 랭킹에 있는 아이디예요. 다른 아이디를 입력해 주세요';
-const nmKey=n=>String(n||'').toLowerCase().replace(/\s+/g,'');
+const nmKey=n=>String(n||'').trim();   /* 대소문자 · 띄어쓰기까지 똑같아야 중복 (앞뒤 공백만 무시) */
 function dupName(n){const k=nmKey(n);return!!k&&rkList(rkId(GAMES[gi])).some(e=>nmKey(e.n)===k);}
 /* 아이디를 비워 두면 PLAYER · PLAYER2 · PLAYER3 … 중 랭킹에 없는 이름 */
 function autoName(){for(let i=1;;i++){const n='PLAYER'+(i>1?i:'');if(!dupName(n))return n;}}
