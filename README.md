@@ -12,6 +12,14 @@
 | 004 | 기묘한 양파실험 | 연타로 양파쿵야 귀 키우기 (30초) | [Z] [X] 번갈아 연타 |
 
 1인용, 단일 난이도입니다. 게임별 밸런스는 `index.html`의 `DIFF_TABLE`에서 숫자만 바꾸면 됩니다.
+네 게임 모두 화면 224×288(같은 비율)이고, 시작 전 조작 설명 창도 같은 위치·크기(`HELP_BOX`)를 씁니다.
+
+### 점수 규칙 (`core/score.js`)
+
+- 네 게임 모두 "잘한 한 판 ≈ 2만 점(`SCORE_REF`)"이 되도록 게임별 배율 `SCORE_MUL`을 한곳에서 맞춥니다.
+- 점수는 항상 10점 단위입니다. 배율을 곱하고 남는 끝수는 모아 뒀다가 다음 득점에 더합니다.
+- 점수는 `ScoreBook`이 플레이어 번호별로 관리합니다. 4인 대결로 바꿀 때는 인원만 늘리면 되고, `scoreRankPts([점수…])`로 등수와 순위 점수(`SCORE_RANK_PTS` 100·70·50·30, 동점은 같은 등수)를 얻습니다.
+- 이어하기를 하면 점수가 30%(`CONT_CUT`) 깎입니다.
 
 ## 실행
 
@@ -33,7 +41,7 @@
 
 ```
 index.html      게임 본체 (단일 파일)
-share.html      랭킹 공유 페이지 (QR로 열림, 기록 이미지 저장)
+share.html      랭킹 공유 페이지 (QR로 열림, 기록 이미지 저장 · 게임과 같은 Neo둥근모 폰트)
 worker.js       Cloudflare Worker: 로그인 + 정적 파일 제공
 wrangler.jsonc  배포 설정 (.assetsignore 에 적힌 파일은 업로드 제외)
 assets/chars/   캐릭터 정면 원본 그림 (index.html 에 내장된 것과 같음)
@@ -47,6 +55,7 @@ tools/          에셋 생성 스크립트 (make_anim.py 쪼꼬미 · make_rig.p
 |------|------|
 | `assets/sound.js` · `assets/characters.js` · `assets/stage_bg.js` | BGM · 캐릭터 도트 · 쿵야 레스토랑 배경 |
 | `core/util.js` · `core/pixart.js` · `difficulty.js` | 공용 함수 · 도트 아트 도우미(명암·디더·구름) · 밸런스 표 |
+| `core/score.js` | 점수 규칙 (게임별 배율 · 10점 단위 · 플레이어별 점수 장부 · 대결 순위 점수) |
 | `core/juice.js` | 공통 HUD · 글자 스타일 · 타격감 연출 · 응원 이스터에그 |
 | `games/dodge.js` · `whack.js` · `dance.js` · `sprout.js` | 게임 001 ~ 004 |
 | `games.js` | 게임 목록 (메인 화면 순서·이름·조작 안내) |
@@ -54,5 +63,7 @@ tools/          에셋 생성 스크립트 (make_anim.py 쪼꼬미 · make_rig.p
 
 ## 기록
 
+- 아이디에 욕설·비방 단어가 들어 있으면 등록되지 않습니다. 금칙어 목록은 `shell.js`의 `BAD_WORDS`에 추가하면 됩니다. 공백·숫자·기호를 끼워 넣거나 영문을 숫자로 바꿔 써도 걸러집니다.
+- 방금 등록한 내 아이디가 칸보다 길면 랭킹표와 메인 화면 랭킹에서 좌우로 흘러가며 끝까지 보입니다. 다른 기록은 `…`로 줄여 보여 줍니다.
 - 랭킹(게임별 TOP 10)과 화면 필터 설정은 브라우저 `localStorage`(`pixelArcadeRanking_v2`, `pixelArcadeFilter`)에 저장됩니다. 게임 화면의 HI는 이 랭킹의 1위 점수입니다.
 - 인터넷이 연결되어 있으면 Supabase에 플레이 통계와 점수도 함께 보냅니다(`log_event` · `start_run` · `submit_score`). 연결이 안 되면 이 부분만 건너뜁니다.
