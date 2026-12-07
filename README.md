@@ -21,6 +21,12 @@
 - 점수는 `ScoreBook`이 한 판 단위로 관리합니다 (1인 전용).
 - 이어하기는 없습니다. 게임 오버가 되면 한 판이 끝나고 결과 창에 **[랭킹 입력]** · **[메인으로]**가 나옵니다.
 
+### 003 리듬게임 캐릭터
+
+- 새 도트 5종(`assets/dance/base/`)을 `python tools/make_dance.py` 로 8프레임 시트로 만들어 `index.html`에 넣습니다 (`CHS.<id>.D`, 3배로 그림).
+- 프레임: 기본 · 왼팔 · 오른팔 · 걷기1 · 걷기2 · 시무룩(> < 눈) · 눈 깜빡임 · 두 팔 만세. 팔 · 발은 몸에서 떼어 옮기고, 눈은 덮어 그립니다. 그림을 바꾸면 `SPEC`의 팔 · 발 · 눈 좌표도 고칩니다.
+- 무대용은 `make_booth.py` → `build.py` 로 그대로 반영됩니다.
+
 ### 랭킹
 
 - 게임별 기록은 모두 저장합니다 (최대 2000개, `RK_CAP`). 메인 화면에는 TOP 10이 나옵니다.
@@ -53,7 +59,8 @@ worker.js       Cloudflare Worker: 로그인 + 정적 파일 제공
 wrangler.jsonc  배포 설정 (.assetsignore 에 적힌 파일은 업로드 제외)
 assets/chars/   캐릭터 정면 원본 그림 (index.html 에 내장된 것과 같음)
 assets/rig/     캐릭터 창 움직임 시트 (tools/make_rig.py 로 생성 · index.html 에 내장됨, preview.html 로 미리보기)
-tools/          에셋 생성 스크립트 (make_anim.py 쪼꼬미 · make_rig.py 캐릭터 창 움직임)
+assets/dance/   003 리듬게임 캐릭터 (base/ 새 정면 도트 → <id>_D.png 8프레임 시트 · preview.png)
+tools/          에셋 생성 스크립트 (make_anim.py 쪼꼬미 · make_rig.py 캐릭터 창 움직임 · make_dance.py 리듬게임 캐릭터)
 ```
 
 `index.html` 안의 `<script data-src="...">` 블록이 기능별 모듈입니다.
