@@ -2239,6 +2239,12 @@ function badName(s){s=String(s||'').toLowerCase();const a=s.replace(/[^a-z가-�
   return BAD_WORDS.some(w=>a.includes(w)||(/^[a-z]+$/.test(w)&&b.includes(w)))||BAD_EXACT.includes(a)||BAD_EXACT.includes(b);}
 const BAD_EXACT=['한남','애자','병자','fag'];   /* 이름에도 들어가는 낱말: 아이디 전체가 이 낱말일 때만 막음 (한남희 · 이애자 등은 통과) */
 const BAD_MSG='사용할 수 없는 단어가 들어 있어요. 다른 아이디를 입력해 주세요';
+/* 중복 아이디 방지: 이 게임 랭킹(TOP 10)에 이미 있는 아이디는 등록 불가 · 대소문자 · 띄어쓰기는 구분하지 않음 (게임마다 랭킹이 따로라 다른 게임에서는 같은 아이디 사용 가능) */
+const DUP_MSG='이미 랭킹에 있는 아이디예요. 다른 아이디를 입력해 주세요';
+const nmKey=n=>String(n||'').toLowerCase().replace(/\s+/g,'');
+function dupName(n){const k=nmKey(n);return!!k&&rkList(rkId(GAMES[gi])).some(e=>nmKey(e.n)===k);}
+/* 아이디를 비워 두면 PLAYER · PLAYER2 · PLAYER3 … 중 랭킹에 없는 이름 */
+function autoName(){for(let i=1;;i++){const n='PLAYER'+(i>1?i:'');if(!dupName(n))return n;}}
 /* 내 기록 아이디 자동 스크롤: 방금 등록한 기록(RK_ME[랭킹 키] = 등록 시각)만 칸보다 길면 좌우로 흘려 끝까지 보여 줌.
    다음 사람(타이틀로 돌아감)부터는 지움 */
 const RK_ME={};
@@ -2259,14 +2265,14 @@ function drawName(){const G=GAMES[gi];
   <p class="rk-help">${IS_MOB?'입력창을 누르면 휴대폰 키보드로 입력(한글 가능) · 키보드의 <b>확인</b> 또는 글자판 <b>OK</b>로 등록<br>등록하지 않으려면 <b>닫기</b> 버튼':'키보드로 입력(한글 가능) · <b>Enter</b> 등록 · <b>ESC</b> 건너뛰기<br>'+keyHTML('레버로 글자 고르기 · [a] 입력 · [b] 지우기 · <b>START</b> 등록')}</p>`;
   $('rkClose').onmousedown=ev=>{ev.preventDefault();nameSkip();};$('rkIn').oninput=nameCheck;
   $('rkBox').querySelectorAll('.rk-grid button').forEach(b=>b.onmousedown=ev=>{ev.preventDefault();nm.cur=+b.dataset.i;paintGrid();namePick();});   /* 글자판 버튼만 (닫기 버튼 제외) */}
-function nameCheck(){const el=$('rkIn'),b=badName(el.value);el.classList.toggle('bad',b);$('rkErr').textContent=b?BAD_MSG:'';return b;}
+function nameCheck(){const el=$('rkIn'),b=badName(el.value),d=!b&&dupName(el.value.trim());el.classList.toggle('bad',b||d);$('rkErr').textContent=b?BAD_MSG:d?DUP_MSG:'';return b?'bad':d?'dup':'';}
 function paintGrid(){$('rkBox').querySelectorAll('.rk-grid button').forEach((b,i)=>b.classList.toggle('on',i===nm.cur));}
 function nameType(c){if(typeof c!=='string')return;const el=$('rkIn');if([...el.value].length>=12){AU.sfx('block');return;}el.value+=c;nameCheck();AU.sfx('move');}
 function nameDel(){const el=$('rkIn');if(el.value){el.value=[...el.value].slice(0,-1).join('');nameCheck();AU.sfx('block');}}
 function namePick(){const c=NCH[nm.cur];if(c==='←')nameDel();else if(c==='OK')nameOK();else nameType(c);}
 function nameSkip(){if(mode!=='name')return;$('rkIn').blur();AU.sfx('block');$('rk').hidden=true;if(rkQ.length)nextName();else{mode='launcher';renderList();}}
-function nameOK(){if(mode!=='name')return;if(nameCheck()){const e=$('rkErr'),el=$('rkIn');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');el.value='';el.classList.remove('bad');AU.sfx('block');if(!IS_MOB)el.focus();return;}   /* 금칙어: 등록 안 됨 · 입력 지우고 다시 */
-  const G=GAMES[gi],n=$('rkIn').value.trim()||'PLAYER',idx=rkAdd(rkId(G),n,nm.s),me=rkList(rkId(G))[idx];if(me)RK_ME[rkId(G)]=me.d;submitScore(n,nm.s);$('rkIn').blur();AU.sfx('clear');showRank(gi,idx,0);}   /* QR 화면은 시간 제한 없음: 버튼을 눌러야 닫힘 */
+function nameOK(){if(mode!=='name')return;{const why=nameCheck();if(why){const e=$('rkErr'),el=$('rkIn');e.classList.remove('shake');void e.offsetWidth;e.classList.add('shake');if(why==='bad'){el.value='';el.classList.remove('bad');}AU.sfx('block');if(!IS_MOB)el.focus();return;}}   /* 금칙어: 입력을 지우고 다시 · 중복: 입력은 남겨 두고 고쳐서 다시 */
+  const G=GAMES[gi],n=$('rkIn').value.trim()||autoName(),idx=rkAdd(rkId(G),n,nm.s),me=rkList(rkId(G))[idx];if(me)RK_ME[rkId(G)]=me.d;submitScore(n,nm.s);$('rkIn').blur();AU.sfx('clear');showRank(gi,idx,0);}   /* QR 화면은 시간 제한 없음: 버튼을 눌러야 닫힘 */
 function upName(){if(performance.now()-lastInput>IDLE_GAME){$('rkIn').blur();$('rk').hidden=true;rkQ=[];showTitle();return;}   /* 자리를 비우면 첫 장면으로 */
 let c=nm.cur;const r=Math.floor(c/NCOL),q=c%NCOL,rows=Math.ceil(NCH.length/NCOL);   /* 패드 전용 (키보드는 입력창) */
   if(navP('left'))c=r*NCOL+(q+NCOL-1)%NCOL;if(navP('right'))c=r*NCOL+(q+1)%NCOL;
