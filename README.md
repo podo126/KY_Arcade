@@ -23,9 +23,13 @@
 
 ### 003 리듬게임 캐릭터
 
-- 새 도트 5종(`assets/dance/base/`)을 `python tools/make_dance.py` 로 8프레임 시트로 만들어 `index.html`에 넣습니다 (`CHS.<id>.D`, 3배로 그림).
+- 새 도트 5종(`assets/dance/base/`)을 `python tools/make_dance.py` 로 8프레임 시트로 만들어 `index.html`에 넣습니다 (`CHS.<id>.D`, 2배로 그림 — `Dance.dnSpr()` 의 `k`).
 - 프레임: 기본 · 왼팔 · 오른팔 · 걷기1 · 걷기2 · 시무룩(> < 눈) · 눈 깜빡임 · 두 팔 만세. 팔 · 발은 몸에서 떼어 옮기고, 눈은 덮어 그립니다. 그림을 바꾸면 `SPEC`의 팔 · 발 · 눈 좌표도 고칩니다.
 - 무대용은 `make_booth.py` → `build.py` 로 그대로 반영됩니다.
+
+### 002 슬로우 쿵야 표지
+
+- 머리 위 자명종 시계는 코드로 그린 21x23 도트(`wkClock()`: 금색 종 · 파란 테 · 흰 판 · 바늘)입니다.
 
 ### 랭킹
 
