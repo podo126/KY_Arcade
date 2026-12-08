@@ -22,7 +22,7 @@ SPEC = {
     'jm': dict(name='주먹밥쿵야', armL=(1, 3, 18, 21), armR=(19, 21, 18, 21), footL=(7, 10, 22, 24), footR=(12, 15, 22, 24), eyeL=(6, 8, 10, 12), eyeR=(13, 16, 10, 12), skin=(11, 12), out=2),   # 팔이 몸과 같은 흰색 → 더 바깥으로
     'sk': dict(name='샐러리쿵야', armL=(11, 13, 17, 20), armR=(28, 30, 17, 20), footL=(16, 19, 21, 23), footR=(22, 25, 21, 23), eyeL=(13, 18, 8, 12), eyeR=(23, 28, 8, 12), skin=(20, 14)),
     'mk': dict(name='무시쿵야', armL=(0, 2, 22, 25), armR=(18, 20, 22, 25), footL=(6, 9, 26, 28), footR=(11, 14, 26, 28), eyeL=(4, 7, 14, 17), eyeR=(13, 16, 14, 17), skin=(10, 13)),
-    'bk': dict(name='반계쿵야', armL=(3, 5, 20, 22), armR=(16, 18, 20, 22), footL=(7, 10, 25, 26), footR=(11, 14, 25, 26), eyeL=(4, 8, 11, 15), eyeR=(13, 17, 11, 15), skin=(10, 13)),
+    'bk': dict(name='반계쿵야', armL=(3, 5, 20, 22), armR=(16, 18, 20, 22), footL=(7, 10, 25, 26), footR=(11, 14, 25, 26), eyeL=(4, 8, 11, 15), eyeR=(13, 17, 11, 15), skin=(10, 13), noarm=True),   # 팔(회색 소매)이 두건 띠와 얼굴 사이 몸 안쪽 → 옮기면 구멍 · 겹침으로 깨짐 → 팔 들기 없음 (발 · 눈만)
 }
 
 
@@ -107,8 +107,8 @@ def frames(id):
     for f in range(8):
         im = base.copy()
         o = S.get('out', 1)
-        if f in (1, 4, 7): move(im, P['armL'], -o, -UP)
-        if f in (2, 3, 7): move(im, P['armR'], o, -UP)
+        if f in (1, 4, 7) and not S.get('noarm'): move(im, P['armL'], -o, -UP)
+        if f in (2, 3, 7) and not S.get('noarm'): move(im, P['armR'], o, -UP)
         if f == 3: move(im, P['footL'], 0, -1, True)
         if f == 4: move(im, P['footR'], 0, -1, True)
         if f in (5, 6):
