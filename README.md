@@ -40,6 +40,7 @@
 ## 실행
 
 - **로컬**: `index.html`을 Chrome·Edge로 엽니다.
+- **행사 PC**: `실행.bat` 을 더블클릭하면 Chrome 이 `--autoplay-policy=no-user-gesture-required` 로 열려, 패드만 써도 처음부터 소리가 납니다 (Chrome 은 패드 버튼을 "첫 입력"으로 치지 않아 그냥 열면 무음일 수 있음). 게임 전용 Chrome 프로필을 따로 쓰므로 처음 한 번은 사이트 로그인을 다시 해야 합니다. 배포 주소로 열려면 파일 안 `set "URL=..."` 줄을 그 주소로 바꿉니다. (`.assetsignore` 로 배포에서 제외)
 - **배포**: `npx wrangler deploy` (Cloudflare Workers). `worker.js`가 사이트 전체에 로그인(Basic Auth)을 겁니다. 비밀번호는 `SITE_PASSWORD` 시크릿, 아이디는 `SITE_USER`(기본 `ky`)입니다. 랭킹 공유 페이지 `/share.html`만 로그인 없이 열립니다.
 
 ## 조작
