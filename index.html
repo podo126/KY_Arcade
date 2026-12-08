@@ -68,7 +68,7 @@ body{font:700 24px/1 var(--kr);user-select:none;-webkit-user-select:none;-webkit
 #guide{left:900px;top:592px;width:340px;height:108px;padding:2px 8px;font-size:12px;line-height:2;color:var(--white)}
 #guide b{color:var(--yellow);font-weight:700}
 .kp{display:inline-flex;align-items:center;justify-content:center;width:1.5em;height:1.5em;padding:0;border-radius:50%;background:#ffd400;color:#000;line-height:1;margin:0 .3em 0 0;vertical-align:middle;text-shadow:none;box-sizing:border-box;box-shadow:inset 0 -2px 0 rgba(0,0,0,.3),0 0 0 2px var(--ink)}
-.kp-b{background:#30c040}.kp-c{background:#3080ff;color:#fff}.kp-d{background:#ff3040;color:#fff}   /* 버튼 색 규칙: [a] 노랑 Z · [b] 초록 X · [c] 파랑 C · [d] 빨강 V */
+.kp-b{background:#30c040}.kp-c{background:#3080ff;color:#fff}.kp-d{background:#ff3040;color:#fff}   /* 버튼 색 규칙: [a] 노랑 · [b] 초록 · [c] 파랑 · [d] 빨강 (패드 X Y A B · 키보드 Z X C V) */
 
 /* 게임 화면 */
 #game{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;background:inherit}
@@ -237,8 +237,8 @@ body{font-family:var(--kr)}
     <div id="list" class="abs fr"><ul id="items"></ul></div>
     <div id="page" class="abs ol"><b id="pgL">◀</b><span id="pgT">1 / 1</span><b id="pgR">▶</b></div>
     <div id="preview" class="abs fr-dark"><canvas id="pv" width="668" height="376"></canvas><div id="pvTitle" class="abs ol"></div><div id="pvDemo" class="abs">DEMO</div><div id="pvKeys" class="abs"></div><div id="pvRank" class="abs"></div></div>
-    <div id="coin" class="abs fr"><div class="ci"></div><div><div id="credit" class="ol">FREE PLAY</div><div class="small">코인: 5 키 · 패드 SELECT</div></div></div>
-    <div id="guide" class="abs fr" data-keys="[a] 시작  [c] 랭킹  [d] 설정<br>레버 ▲ ▼ 게임 고르기<br>키보드: 방향키 + Z X C V"></div>
+    <div id="coin" class="abs fr"><div class="ci"></div><div><div id="credit" class="ol">FREE PLAY</div><div class="small">코인 없이 바로 플레이</div></div></div>
+    <div id="guide" class="abs fr" data-keys="[a] 시작  [c] 랭킹  [d] 설정<br>레버 ▲ ▼ 게임 고르기"></div>
   </div>
   <div id="game" hidden><div class="side" id="sideL"></div><canvas id="gc"></canvas><canvas id="gscan"></canvas><div class="side" id="sideR"></div><div id="hint" class="fr"></div></div>
   <div id="ovl" hidden><div class="fr"><h2 id="ovT" class="ol"></h2><p id="ovS"></p><div id="ovB"></div></div></div>
@@ -613,7 +613,7 @@ function emoSparkle(g,x,y,t,w,h,sc=1){for(let k=0;k<4;k++){const on=((t>>2)+k)%4
 /* ── 공통 설명 창 (002 스트레스 뿅망치와 같은 테마) ──
    검은 판(92%) + 위·아래 노란 줄 + 노란 제목 · 맨 아래 '버튼을 누르면 시작!' (HELP_LOCK 프레임 뒤부터 깜빡임 = 누를 수 있음)
    본문은 각 게임이 그림. 자동으로 넘어가지 않음 → helpOk(I,t) 가 true 일 때 시작 */
-const HELP_LOCK=30,HELP_BCOL={a:'#ffd400',b:'#30c040',c:'#3080ff',d:'#ff3040'},HELP_KEY={a:'Z',b:'X',c:'C',d:'V'};
+const HELP_LOCK=30,HELP_BCOL={a:'#ffd400',b:'#30c040',c:'#3080ff',d:'#ff3040'},HELP_KEY={a:'X',b:'Y',c:'A',d:'B'};   /* 버튼 안 글자 = 조이패드 글자 */
 function helpKey(g,x,y,k,on,lbl){const c=HELP_BCOL[k],r=8,d=on?1:0;R(g,x-r,y-r+1,r*2,r*2,'#000');R(g,x-r+1,y-r,r*2-2,r*2+2,'#000');R(g,x-r+1,y-r+1+d,r*2-2,r*2-1-d,mix(c,'#000000',.35));R(g,x-r+1,y-r+1+d,r*2-2,r*2-4,c);
   if(!on)R(g,x-r+2,y-r+2,3,2,'rgba(255,255,255,.75)');T(g,lbl||HELP_KEY[k],x,y-r+2+d,'#000','center');}
 function helpWin(g,x,y,w,h,t,title='조작 방법'){g.globalAlpha=.92;R(g,x,y,w,h,'#000');g.globalAlpha=1;R(g,x,y,w,2,'#fff419');R(g,x,y+h-2,w,2,'#fff419');
@@ -982,7 +982,7 @@ const DN_JC={perfect:'#ffe040',great:'#60ff80',cool:'#60c8ff',bad:'#ff9a40',miss
 /* 색 버튼 커맨드 도트 13x13: w 버튼색 · h 하이라이트 · s 그림자 · k 외곽선 */
 const DN_BTN=['a','b','c','d'];   // 노랑(Z) · 초록(X) · 파랑(C) · 빨강(V)  (셸 버튼 색 규칙)
 const DN_BROWS=['....kkkkk....','..kkllllwkk..','.klhhllwwwsk.','.klhllwwwwsk.','kllllwwwwwssk','klwwwwwwwwssk','kwwwwwwwwwssk','kwwwwwwwwsssk','kwwwwwwwssddk','.kswwwwsssdk.','.ksssssssddk.','..kkdddddkk..','....kkkkk....'];
-const DN_KEY={a:'Z',b:'X',c:'C',d:'V'};   // 키보드 단축키 (버튼 안에 테스트용 표시)
+const DN_KEY={a:'X',b:'Y',c:'A',d:'B'};   // 버튼 안 글자 = 조이패드 글자 (노랑 X · 초록 Y · 파랑 A · 빨강 B)
 /* 버튼 색 5단 명암: h 반사광 · l 밝은 면 · w 기본 · s 그림자 · d 깊은 그림자 (빛은 왼쪽 위) */
 const DN_BCOL={a:['#fffbe0','#ffe866','#ffd21e','#d89a0c','#8a5a00'],b:['#e6ffe8','#7ee08e','#2fb24a','#1f8a36','#0e4a1a'],c:['#e0f0ff','#7fb4ff','#2f7cf0','#1e58c0','#0e2e70'],
   d:['#ffe6e6','#ff8a8a','#e8333a','#b81e26','#6a0c12'],miss:['#d8d8e0','#a0a0b0','#707080','#55556a','#34344a']};
@@ -1395,8 +1395,8 @@ class Dance{
 const WK_POS=[[112,110],[52,186],[112,186],[172,186],[112,262]],WK_BTN=['a','c',null,'b','d'],WK_RISE=54;
 const WK_POW=['뿅!','쾅!','팡!','뿅!'],WK_CMB=['GREAT!','AWESOME!','UNSTOPPABLE!','GODLIKE!'];
 /* 메인 화면 왼쪽 설명란: 버튼 배치 그림 */
-const WK_SIDE='<div class="wk"><span></span><b style="background:#ffd400">Z</b><span></span><b style="background:#3080ff">C</b><b style="background:linear-gradient(90deg,#ffd400 50%,#30c040 50%);font-size:16px">Z+X</b><b style="background:#30c040">X</b><span></span><b style="background:#ff3040">V</b><span></span></div>'
-  +'<div>버튼 색 = 냄비 위치</div><div>가운데 = <b style="color:#ffd400">Z</b>+<b style="color:#30c040">X</b> 같이!</div><div>보라색 가짜 양파는<br>때리지 마!</div>';
+const WK_SIDE='<div class="wk"><span></span><b style="background:#ffd400">X</b><span></span><b style="background:#3080ff">A</b><b style="background:linear-gradient(90deg,#ffd400 50%,#30c040 50%);font-size:16px">X+Y</b><b style="background:#30c040">Y</b><span></span><b style="background:#ff3040">B</b><span></span></div>'
+  +'<div>버튼 색 = 냄비 위치</div><div>가운데 = <b style="color:#ffd400">X</b>+<b style="color:#30c040">Y</b> 같이!</div><div>보라색 가짜 양파는<br>때리지 마!</div>';
 
 /* 양파쿵야 변형 그림 (원본 큰 도트 51x65에서 만들어 캐시) */
 function wkVar(key){const C=wkVar.c||(wkVar.c={});if(C[key])return C[key];const im=CHI.ykL;if(!im||!im.complete||!im.width)return null;
@@ -1616,8 +1616,8 @@ class Whack{
     if(this.stun)TX(g,'으악! 멈춤',112,150,'red');
     /* 시작 전: 조작 설명 (공통 설명 창 · 버튼을 눌러야 닫힘) → READY · GO */
     if(this.state==='help'){const ht=this.hT;helpBox(g,ht);
-      [[112,82,'a'],[86,104,'c'],[138,104,'b'],[112,126,'d']].forEach(([x,y,b],i)=>wkKey(g,x,y,b,((ht>>3)&3)===i));R(g,97,96,30,16,'#000');T(g,'Z+X',112,99,'#fff419','center');
-      K9(g,'버튼 색 = 냄비 위치',112,144,'#ffffff','center');K9(g,'가운데 = Z+X 같이!',112,164,'#fff419','center');
+      [[112,82,'a'],[86,104,'c'],[138,104,'b'],[112,126,'d']].forEach(([x,y,b],i)=>wkKey(g,x,y,b,((ht>>3)&3)===i));R(g,97,96,30,16,'#000');T(g,'X+Y',112,99,'#fff419','center');
+      K9(g,'버튼 색 = 냄비 위치',112,144,'#ffffff','center');K9(g,'가운데 = X+Y 같이!',112,164,'#fff419','center');
       const fk=wkVar('fake');if(fk)g.drawImage(fk,40,184,36,46);K9(g,'가짜 양파는',150,190,'#e0a0ff','center');K9(g,'때리지 마!',150,210,'#e0a0ff','center');}
     if(this.state==='ready'){R(g,40,118,144,44,'rgba(0,0,0,.6)');TX(g,this.rdy>30?'READY':'GO!',112,124,'gold',true);}
     if(this.state==='end')TX(g,'TIME UP!',112,136,'red',true);
@@ -1791,7 +1791,7 @@ class Sprout{
   /* 설명 창 (공통 테마) */
   drawHelp(g){const t=this.hT,on=(t>>3)&1;helpBox(g,t);
     helpKey(g,76,82,'a',!on);helpKey(g,148,82,'b',!!on);T(g,on?'▶':'◀',112,75,'#ffffff','center');
-    K9(g,'Z X 번갈아 마구 연타!',112,100,'#ffffff','center');K9(g,'귀가 자라면 높이 올라가요',112,124,'#a8ff70','center');
+    K9(g,'X Y 번갈아 마구 연타!',112,100,'#ffffff','center');K9(g,'귀가 자라면 높이 올라가요',112,124,'#a8ff70','center');
     R(g,24,170,176,1,'#3a3a3a');K9(g,'나쁜말이 나오면',112,180,'#ff6080','center');K9(g,'더 빨리 연타해서 반박!',112,200,'#ff6080','center');}
 
   /* 데모 봇: 평소엔 번갈아 연타, 나쁜말 모드엔 더 빠르게 */
@@ -1891,7 +1891,7 @@ class Sprout{
       K9(g,'나쁜말',14,266,'#ff6080');K9(g,'반박!',210,266,'#58ff58','right');K9(g,'더 빨리!',112,266,(t&8)?'#fff419':'#ffffff','center');}
     else{const on=this.state==='play';R(g,8,246,208,36,'#000');R(g,9,247,206,34,'#fff');R(g,10,248,204,32,'#000');R(g,11,249,202,30,on?((t&8)?'#a8ff70':'#58d838'):'#0a3a58');
       const n=this.last==='a'?'b':'a',c=on?'#000':'#4a6a80',sp=Math.min(1,this.presses.length/this.P.fever);
-      spBtn(g,30,264,'#ffd400',!(n==='a'&&on),10);T(g,'Z',30,258+(n==='a'&&on?0:1),'#000','center');spBtn(g,194,264,'#30c040',!(n==='b'&&on),10);T(g,'X',194,258+(n==='b'&&on?0:1),'#000','center');
+      spBtn(g,30,264,'#ffd400',!(n==='a'&&on),10);T(g,'X',30,258+(n==='a'&&on?0:1),'#000','center');spBtn(g,194,264,'#30c040',!(n==='b'&&on),10);T(g,'Y',194,258+(n==='b'&&on?0:1),'#000','center');
       if(on&&(t&4)){const ax=n==='a'?46:170;T(g,n==='a'?'◀':'▶',ax,258,'#000','center');}
       K9(g,this.wrong>0?'번갈아!':this.fire?'불꽃 연타!':'마구 연타!',112,252,c,'center');
       R(g,56,268,112,9,'#000');R(g,57,269,Math.round(110*sp),7,sp>=1?((t>>1)&1?'#ff5ad0':'#fff419'):sp>.6?'#ffd400':'#1e7a1e');for(let k=1;k<5;k++)R(g,56+k*22,268,1,9,'rgba(0,0,0,.4)');}
@@ -1901,7 +1901,7 @@ class Sprout{
         L=txW(n.txt)+10>room&&n.txt.includes(' ')?spSplit(n.txt):[n.txt],w=Math.max(...L.map(l=>txW(l)))+10,h=L.length*18+1,x=Math.round(-w+Math.min(1,n.t/6)*(w+4)-(n.t>100?(n.t-100)*(w/10):0));
       R(g,x,19,w,h,'#000');R(g,x+1,20,w-2,h-2,'#0a3a58');R(g,x+1,20,w-2,1,'#2a7aa8');L.forEach((l,i)=>K9(g,l,x+w/2,21+i*18,n.c,'center'));}   /* 높이 알림: 연타 상자에 닿을 만큼 길면 두 줄 */
     if(this.state==='help')this.drawHelp(g);
-    if(this.state==='ready'){R(g,20,60,184,56,'rgba(0,0,0,.6)');TX(g,this.rdy>30?'READY':'GO!',SP_CX,62,'gold',true);K9(g,'Z X 번갈아 마구!',SP_CX,96,'#ffffff','center');}
+    if(this.state==='ready'){R(g,20,60,184,56,'rgba(0,0,0,.6)');TX(g,this.rdy>30?'READY':'GO!',SP_CX,62,'gold',true);K9(g,'X Y 번갈아 마구!',SP_CX,96,'#ffffff','center');}
     /* 최종 측정: 줄자가 올라가며 숫자가 굴러감 → 비교 문구 2줄 */
     if(this.state==='end'){const k=220-this.endT,u=Math.min(1,k/60),c=spAlt(this.cm*(k<60?u*u:1)),L=spCompare(this.alt());
       g.globalAlpha=.78;R(g,0,0,224,288,'#000');g.globalAlpha=1;
@@ -1917,7 +1917,7 @@ class Sprout{
    no    : 표시 번호        id   : 랭킹 저장 키 (바꾸면 랭킹이 새로 시작, 유지하면 이어짐)
    name  : 게임 이름
    cls   : 게임 클래스      max  : 최대 인원 (1 또는 2)
-   keys  : 조작 안내 — [a] [b] [c] [d] 는 버튼 표시로 바뀜 (패드 A B Y X / 키보드 Z X C V), ' · ' 로 줄 구분 */
+   keys  : 조작 안내 — [a] [b] [c] [d] 는 버튼 표시로 바뀜 (패드 X Y A B / 키보드 Z X C V), ' · ' 로 줄 구분 */
 const GAMES=[
   {no:'001',id:'dodge',rk:'dodge2',name:'할 일 피하기',cls:Dodge,max:1,keys:"레버 ◀ ▶ 이동 · 아무 버튼 = 대시 · 반짝이는 건 먹기"},
   {no:'002',id:'whack',name:'스트레스 뿅망치',cls:Whack,max:1,ch:'yk',side:WK_SIDE,keys:"[a] 위  [b] 오른쪽  [c] 왼쪽  [d] 아래 · 가운데 = [a]+[b] 같이! · 가짜 양파는 때리지 마!"},
@@ -2024,7 +2024,7 @@ const Title={t:0,run:[],start(){this.t=0;this.run=CAST.map((C,i)=>({id:C.id,x:TT
    ========================================================= */
 const $=id=>document.getElementById(id);
 /* 버튼 표기: 노란 원 = 패드, 네모 = 키보드 */
-const KEYLBL={a:'Z',b:'X',c:'C',d:'V'};   /* 버튼 색 노랑 · 초록 · 파랑 · 빨강 = 키보드 Z X C V */
+const KEYLBL={a:'X',b:'Y',c:'A',d:'B'};   /* 버튼 색 노랑 · 초록 · 파랑 · 빨강 = 오락실 조이패드 X Y A B (키보드는 Z X C V) */
 /* 터치 기기(모바일) 여부: true일 때만 mobile.js 기능이 켜짐. PC·키보드·패드 동작은 이 값이 false라 그대로 */
 const IS_MOB=!!(window.matchMedia&&matchMedia('(pointer: coarse)').matches);
 /* 조작 안내 여러 줄: 항목(' · ' 구분) 중간에서는 줄이 바뀌지 않게 · 항목이 4개 이상이면 반씩 두 줄 */
@@ -2072,9 +2072,9 @@ const AU=(()=>{let ac=null,on=true,master=null,bgmG=null,sfxG=null,bgmSrc=null,b
   return{rate:r=>{try{if(cur&&ac)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.15);}catch(e){}},get bgmPlaying(){return !!cur;},init,prep,bgm,duck:setBase,jingle,setVol,sfx:n=>{if(S[n])S[n]();},get on(){return on;},set on(v){on=v;if(master)master.gain.value=v?.5:0;}};})();
 
 /* ---- 입력 ---- */
-/* 1인 전용: WASD · 방향키 + Z X C V (J K L ; · 숫자패드 1 2 3 4 도 같음) · 연결된 패드(오락실 패드)도 모두 같은 플레이어 */
-const K1={KeyW:'up',KeyS:'down',KeyA:'left',KeyD:'right',KeyJ:'a',KeyK:'b',KeyL:'c',Semicolon:'d',KeyZ:'a',KeyX:'b',KeyC:'c',KeyV:'d',Digit1:'start',Space:'a'};   /* SPACE = [a] (003 리듬 게임 박자 버튼) */
-const K2={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Numpad1:'a',Numpad2:'b',Numpad3:'c',Numpad4:'d',Enter:'start'};
+/* 1인 전용: 오락실 조이패드가 기본 · 키보드는 점검용 최소 키만 (방향키 · Z X C V = 노랑 초록 파랑 빨강 · Enter = START · Esc = SELECT) · 연결된 패드는 모두 같은 플레이어 */
+const K1={KeyZ:'a',KeyX:'b',KeyC:'c',KeyV:'d'};
+const K2={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',Enter:'start'};
 const KB={},TAP={},PIN=[mkIn()],NOIN=[mkIn()];   /* 게임에는 [플레이어 입력] 배열로 넘김 */
 const MOUSE={x:0,y:0,down:false,rdown:false,active:false,t:-1e9};
 let escP=false,lastInput=performance.now(),padCount=0;
@@ -2088,17 +2088,19 @@ addEventListener('keydown',e=>{AU.init();touch();
   if(e.code==='Escape')escP=true;});
 addEventListener('keyup',e=>{KB[e.code]=false;});
 addEventListener('blur',()=>{for(const k in KB)KB[k]=false;MOUSE.down=MOUSE.rdown=false;});
-let padHold=false;
+let padHold=false,selPrev=false;
 function poll(){let held={};const wasLocked=!unlocked,dn=c=>KB[c]||TAP[c];
   for(const c in K1)if(dn(c))held[K1[c]]=1;
   for(const c in K2)if(dn(c))held[K2[c]]=1;
   for(const k in TAP)delete TAP[k];
   if(IS_MOB&&typeof mobPoll==='function')mobPoll(held);   /* 모바일 터치 버튼도 같은 입력에 합침 */
-  const pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);padCount=pads.length;
+  const pads=[...(navigator.getGamepads?navigator.getGamepads():[])].filter(Boolean);padCount=pads.length;let selNow=false;
   pads.forEach(gp=>{const b=k=>gp.buttons[k]&&gp.buttons[k].pressed,h=held,ax=gp.axes;   /* 연결된 패드는 모두 같은 플레이어 (오락실 패드 · 일반 패드) */
     if(b(12)||ax[1]<-.5)h.up=1;if(b(13)||ax[1]>.5)h.down=1;if(b(14)||ax[0]<-.5)h.left=1;if(b(15)||ax[0]>.5)h.right=1;
-    if(b(0))h.a=1;if(b(1))h.b=1;if(b(3)||b(4)||b(6))h.c=1;if(b(2)||b(5)||b(7))h.d=1; /* 버튼 C · D (오락실 보드의 7 · 8번 버튼 포함) */if(b(9))h.start=1;
+    /* 오락실 조이패드 (무대용과 같음): 좌상 노랑 X(□) 2번 · 우상 초록 Y(△) 3번 · 좌하 파랑 A(✕) 0번 · 우하 빨강 B(○) 1번 · START 9 · SELECT 8 = Esc(뒤로 · 건너뛰기 · 게임 중 일시정지) */
+    if(b(2))h.a=1;if(b(3))h.b=1;if(b(0))h.c=1;if(b(1))h.d=1;if(b(9))h.start=1;if(b(8))selNow=true;
     if(gp.buttons.some(x=>x.pressed)||Math.abs(ax[0])>.5||Math.abs(ax[1])>.5){touch();unlock();}});
+  if(selNow&&!selPrev&&!padHold&&unlocked)escP=true;selPrev=selNow;   /* SELECT 를 누른 순간 = Esc */
   MOUSE.tap=MOUSE.rtap=false;
   if(wasLocked&&unlocked)padHold=true;   /* 패드로 첫 화면을 닫은 경우 버튼을 뗄 때까지 입력 무시 */
   if(padHold){if(KEYS.some(k=>held[k]))held={};else padHold=false;}
@@ -2194,7 +2196,7 @@ function setupCanvas(){const dev=stageDev();
   const side=(1280-game.w*s)/2,G=GAMES[gi],narrow=side<230;
   ['sideL','sideR'].forEach(id=>{const el=$(id);el.hidden=false;el.style.width=side+'px';el.classList.toggle('narrow',narrow);});
   $('sideL').innerHTML=`<h3 class="ol">${G.name}</h3><div class="keys">${G.side||keyHTML(G.keys).split(' · ').map(t=>'<div>'+t+'</div>').join('')}</div>`;   /* G.side: 게임이 준 설명란 그림 (002 버튼 배치) */
-  $('sideR').innerHTML=`<p class="sm">${IS_MOB?'오른쪽 위 Ⅱ<br>일시정지':'START · ESC<br>일시정지'}</p>`;
+  $('sideR').innerHTML=`<p class="sm">${IS_MOB?'오른쪽 위 Ⅱ<br>일시정지':'START · SELECT<br>일시정지'}</p>`;
   SIDE=null;if(game.drawSidePanel){const dc=s/2,Wd=Math.floor(side/dc),Hd=112,N=pickN(dc*dev),c=document.createElement('canvas');   /* 게임이 오른쪽 칸 아래에 그릴 것이 있으면: 반 도트 해상도 캔버스 (001 응원 쿵야) */
     c.width=Wd*N;c.height=Hd*N;c.style.cssText=`position:absolute;left:0;bottom:0;width:${Wd*dc}px;height:${Hd*dc}px;image-rendering:${Math.abs(N-dc*dev)<1e-3?'pixelated':'auto'}`;
     $('sideR').appendChild(c);const sg=c.getContext('2d');sg.imageSmoothingEnabled=false;SIDE={c,g:sg,W:Wd,H:Hd,N};}
@@ -2317,7 +2319,7 @@ function drawName(){const G=GAMES[gi];
   $('rkBox').innerHTML=`<button class="rk-close fr-item" id="rkClose">닫기 ✕</button><h2 class="ol">NEW RECORD!</h2><p class="rk-sub">${esc(G.name)} · ${nm.rank}위 · <b>${nm.s.toLocaleString()}</b>점</p>
   <input id="rkIn" class="rk-in" type="text" maxlength="12" autocomplete="off" spellcheck="false" placeholder="아이디를 입력하세요"><p class="rk-err" id="rkErr"></p>
   <div class="rk-grid">${gridHTML()}</div>
-  <p class="rk-help">${IS_MOB?'입력창을 누르면 휴대폰 키보드로 입력(한글 가능) · 키보드의 <b>확인</b> 또는 글자판 <b>OK</b>로 등록<br>등록하지 않으려면 <b>닫기</b> 버튼':keyHTML('레버로 글자 고르기 · [a] 입력 · [b] 지우기 · <b>START</b> 등록 · [d] 건너뛰기')+'<br>한글: 자음 · 모음을 차례로 고르면 글자가 됨 · <b>영문</b>/<b>한글</b> 칸으로 바꾸기'}</p>`;
+  <p class="rk-help">${IS_MOB?'입력창을 누르면 휴대폰 키보드로 입력(한글 가능) · 키보드의 <b>확인</b> 또는 글자판 <b>OK</b>로 등록<br>등록하지 않으려면 <b>닫기</b> 버튼':keyHTML('레버로 글자 고르기 · [a] 입력 · [b] 지우기 · <b>START</b> 등록 · <b>SELECT</b> 건너뛰기')+'<br>한글: 자음 · 모음을 차례로 고르면 글자가 됨 · <b>영문</b>/<b>한글</b> 칸으로 바꾸기'}</p>`;
   $('rkClose').onmousedown=ev=>{ev.preventDefault();nameSkip();};$('rkIn').oninput=()=>{nm.pre=$('rkIn').value;nm.jam=[];nameCheck();};   /* 키보드로 고치면 모아쓰던 글자는 확정 */
   bindGrid();}
 function gridHTML(){return nchs().map((c,i)=>`<button class="${i===nm.cur?'on':''}${c.length>1?' wd':''}" data-i="${i}" tabindex="-1">${c}</button>`).join('');}
@@ -2342,7 +2344,7 @@ let c=nm.cur;const N=nchs().length,r=Math.floor(c/NCOL),q=c%NCOL,rows=Math.ceil(
   if(navP('left'))c=r*NCOL+(q+NCOL-1)%NCOL;if(navP('right'))c=r*NCOL+(q+1)%NCOL;
   if(navP('up'))c=((r+rows-1)%rows)*NCOL+q;if(navP('down'))c=((r+1)%rows)*NCOL+q;
   c=Math.min(c,N-1);if(c!==nm.cur){nm.cur=c;AU.sfx('move');paintGrid();}
-  if(anyP('a'))namePick();else if(anyP('b'))nameDel();else if(anyP('start'))nameOK();else if(anyP('d'))nameSkip();}
+  if(anyP('a'))namePick();else if(anyP('b'))nameDel();else if(anyP('start'))nameOK();else if(escP)nameSkip();}   /* 건너뛰기 = SELECT (키보드 Esc) */
 /* 랭킹표 (hi=방금 등록한 순번, t>0이면 자동으로 닫힘) */
 function showRank(g,hi=-1,t=0){const G=GAMES[g],A=rkAll(rkId(G)),o=hi<4?0:Math.max(0,Math.min(hi-4,A.length-10)),L=A.slice(o,o+10);hi=hi>=0?hi-o:-1;mode='rank';rkT=t;   /* 방금 등록한 기록: 위 4명 · 아래 5명 (o = 맨 윗줄 순위 - 1) */
   const rows=Array.from({length:10},(_,i)=>{const e=L[i],d=e?new Date(e.d):null;
