@@ -2116,6 +2116,7 @@ const SCN_CPF=4,SCN_ROWGAP=22,SCN_WAIT=150;   /* 글자당 프레임(60=1초) ·
 /* 위 왼쪽 자막(기울어진 글씨): 글자마다 오른쪽 끝 x (자막 그림 762x62 의 맨 아래 줄 기준 · 띄어쓰기 포함 15글자)
    드러나는 경계도 글씨 기울기(SCN_CAP_SL = 세로 1 당 가로)만큼 비스듬히 → 기울어진 글자가 잘리지 않음 */
 const SCN_CAP_TXT='쿵야즈가 회식하던 어느 날…',SCN_CAP_CUTS=[53,112,170,238,238,305,364,426,491,491,558,630,630,699,762],SCN_CAP_SL=.22;
+const SCN_BLUR=2.5;   /* 마지막 눈 깜빡임: 덜 뜬 눈으로 본 타이틀 흐림(px) */
 const SCN_DARK0=60,SCN_ICON=40,SCN_CPF_ROW=6;   /* 검은 화면: 깜깜한 채로 1초 → 그 줄 캐릭터 아이콘이 서서히(.9초) 나타나고 SCN_ICON 프레임 뒤 대사가 천천히(글자당 6프레임) */
 /* 맨 앞 양파쿵야: 술 취해 볼 홍조가 천천히 진해졌다 옅어짐 (그림은 움직이지 않음) + 아주 살짝 강조 (주변만 아주 살짝 어둡게)
    v = 강조 중심 [x, y, 반지름] · b = 홍조 자리 [가운데 x, 가운데 y, 가로 반지름, 세로 반지름] (화면 1280x720 좌표 · 뒷모습은 얼굴이 없어 홍조 없음) */
@@ -2220,14 +2221,14 @@ const Scn=(()=>{let el=null,i=0,t=0,cb=null,segs=[],k=0,c=0,ct=0,doneT=-1,out=0,
      [프레임] 0~40 감은 채(꿈--) · 40~62 반쯤 뜸(뻑) · 62~88 · 88~104 다시 감음 · 104~128 감은 채(꿈-) · 128~152 다 뜸(뻑) */
   function blink(){const BLINK=[[0,0],[40,0],[62,.55],[88,.55],[104,0],[128,0],[152,1]];el.classList.add('blink');el.hidden=false;const t0=performance.now(),sm=u=>u*u*(3-2*u);
     (function f(){const e=(performance.now()-t0)/(1000/60);
-      if(e>=BLINK[BLINK.length-1][0]||typeof mode!=='undefined'&&mode!=='title'){q('scnLid').style.display='none';el.classList.remove('blink');el.hidden=true;return;}
-      let n=1;while(BLINK[n][0]<e)n++;const[a0,v0]=BLINK[n-1],[a1,v1]=BLINK[n];lidOpen(v0+(v1-v0)*sm((e-a0)/(a1-a0)));requestAnimationFrame(f);})();}
+      if(e>=BLINK[BLINK.length-1][0]||typeof mode!=='undefined'&&mode!=='title'){q('scnLid').style.display='none';el.classList.remove('blink');el.hidden=true;q('cut').style.filter='';return;}
+      let n=1;while(BLINK[n][0]<e)n++;const[a0,v0]=BLINK[n-1],[a1,v1]=BLINK[n];lidOpen(v0+(v1-v0)*sm((e-a0)/(a1-a0)));const bl=e<128?SCN_BLUR:SCN_BLUR*(1-sm((e-128)/24));q('cut').style.filter=bl>.05?`blur(${bl.toFixed(2)}px)`:'';requestAnimationFrame(f);})();}   /* 처음 반쯤 뜰 때 타이틀이 살짝 흐릿 → 마지막에 눈을 다 뜨면서 또렷해짐 */
   /* 하얗게 확 → 블랙아웃 (0~10 하얘짐 · 10~24 하양→검정 · 24~44 검게 멈춤 · 그 사이 다음 장면으로 · 44~70 검정이 걷힘) */
   function trStep(){const f=q('scnFade').style,e=tr.t++,tr_to=tr.to;
     if(tr.k==='rows'){if(e===0)q('scnRows').style.opacity=0;if(e>=34){tr=null;go(tr_to,1);}return;}   /* 글자·아이콘이 스르르 사라진 뒤 (.35초 + 잠깐 깜깜) 다음 장면 */
     if(tr.k==='glow'){   /* 문에서 빛 (0~64 빛이 번지며 장면도 밝아짐) → 64~76 하얗게 · 76~94 하양→검정 · 100 다음 장면 · 112 끝 */
       const cur=[...q('scnBg').children].find(m=>m.classList.contains('on')),sm=u=>u<=0?0:u>=1?1:u*u*(3-2*u);
-      if(e===0){AU.sfx('magic');AU.sfx('scnShimOff');ScnBgm.stop(1.4);q('scnNx').classList.remove('on');q('scnBub').classList.remove('on');q('scnDlg').classList.remove('on');}
+      if(e===0){AU.sfx('magic');AU.sfx('scnShimOff');ScnBgm.stop(1.4);q('scnNx').classList.remove('on');q('scnBub').classList.remove('on');}   /* 대화박스는 빛이 화면을 덮을 때까지 유지 */
       if(e<64){const u=sm(e/64),R=90+1500*u*u;f.opacity=1;f.background=`radial-gradient(ellipse ${R*1.25}px ${R}px at 640px 330px,rgba(255,255,255,${(.35+.65*u).toFixed(3)}) 0,rgba(200,245,255,${(.85*u).toFixed(3)}) 45%,rgba(140,210,255,0) 100%)`;
         if(cur)cur.style.filter=`brightness(${(1+.9*u).toFixed(3)}) saturate(${(1+.3*u).toFixed(3)})`;}
       else if(e<76){f.background='#fff';f.opacity=1;}
