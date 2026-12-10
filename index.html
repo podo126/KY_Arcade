@@ -136,6 +136,7 @@ body{font:700 24px/1 var(--kr);user-select:none;-webkit-user-select:none;-webkit
 #scnLidK{inset:0;height:720px;background:#000}
 #scnSkip{position:absolute;left:1046.7px;top:20px;width:200px;height:76.7px;filter:drop-shadow(0 0 6px rgba(0,180,255,.5))}
 #scnSkip:hover{filter:drop-shadow(0 0 10px rgba(120,220,255,.9))}
+#scnStart{position:absolute;left:1046.7px;top:102px;width:200px;text-align:center;font:16px/1 var(--pf);color:#fff;text-shadow:2px 2px 0 rgba(0,40,70,.8);pointer-events:none}   /* SKIP 아래 작은 안내: START 버튼 = 건너뛰기 */
 #scnFade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
 #ttl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;padding-top:468px}   /* 로고는 캔버스의 게임기 화면 안에 그림 → 문구는 화면 안 로고 아래 (게임 좌표 y×4) */
 #ttlLogo{display:none}
@@ -283,7 +284,7 @@ body{font-family:var(--kr)}
   <div id="scn" hidden><div id="scnBg"></div><img id="scnCap" alt=""><img id="scnBub" alt=""><div id="scnRows"></div>
     <div id="scnDlg"><div class="nm">양파쿵야</div><i class="sep"></i><div class="tx"></div></div><b id="scnNx"></b>
     <div id="scnLid"><div id="scnLidT"><i></i><img alt=""></div><div id="scnLidB"><img alt=""><i></i></div><div id="scnLidK"></div></div>
-    <img id="scnSkip" alt="SKIP"><div id="scnFade"></div></div>
+    <img id="scnSkip" alt="SKIP"><div id="scnStart">START ▶</div><div id="scnFade"></div></div>
   <div id="rk" hidden><div id="rkBox" class="fr"></div></div>
   <div id="csel" hidden><div class="fr cs-box"><h2 id="csT" class="ol"></h2><p class="cs-sub">캐릭터를 고르세요</p><div id="csList"></div><p class="cs-help" data-keys="[a] 결정 · [b] 돌아가기 · ◀ ▶ 고르기"></p></div></div>
   <div id="toast" class="fr-warn"></div>
