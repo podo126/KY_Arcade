@@ -1171,7 +1171,7 @@ class Dance{
   score(){return this.pl[0].score;}
   acc(){const c=this.cnt,n=c.perfect+c.great+c.cool+c.bad+c.miss||1;return(c.perfect+c.great*.8+c.cool*.5+c.bad*.2)/n;}
   rank(){const a=this.acc();return a>=.95?'S':a>=.85?'A':a>=.7?'B':a>=.5?'C':'D';}
-  resultText(){const c=this.cnt;return`RANK ${this.rank()}  ·  PERFECT ${c.perfect}  GREAT ${c.great}  COOL ${c.cool}  BAD ${c.bad}  MISS ${c.miss}`;}
+  resultText(){const c=this.cnt;return`PERFECT ${c.perfect}  GREAT ${c.great}  COOL ${c.cool}  BAD ${c.bad}  MISS ${c.miss}`;}
   /* 시계 */
   now(){return this.snd?DN_SND.ac.currentTime:this.tick/60;}
   begin(turn){/* BGM 파일이 준비됐으면: 곡의 BPM·첫 박 위치로 박자를 맞추고, 마디 수는 곡 길이에 맞춤 */
