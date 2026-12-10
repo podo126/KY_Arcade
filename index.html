@@ -2176,6 +2176,7 @@ const Scn=(()=>{let el=null,i=0,t=0,cb=null,segs=[],k=0,c=0,ct=0,doneT=-1,out=0,
       const ic=new Image();ic.src=SCN_IMG[S.bg];ic.className='ic';ic.style.clipPath=`inset(${(y0/10.8).toFixed(2)}% 0 ${((1080-y1)/10.8).toFixed(2)}% 0)`;rows.appendChild(ic);   /* 이 줄 캐릭터 아이콘 = 검은 화면 그림에서 이 줄 높이만 */im.src=R.src;Object.assign(im.style,{left:x*2/3+'px',top:y*2/3+'px',width:R.w*2/3+'px',height:R.h*2/3+'px',clipPath:'inset(0 100% 0 0)'});
       rows.appendChild(im);segs.push({img:im,icon:ic,cuts:R.cuts,W:R.w,txt:[...R.txt],gap:r?SCN_ROWGAP:0,amp});});
     if(S.say){const two=S.say.includes('\n'),tx=D.querySelector('.tx');tx.innerHTML='<div></div>';D.style.top=(two?525.3:576)+'px';D.style.height=(two?152:103.3)+'px';segs.push({ch:spans(tx.firstChild,S.say),txt:S.say,dlg:1,gap:S.cap?20:0});}
+    if(i===0&&S.say)D.classList.add('on');   /* 1컷: 그림과 대화박스가 같이 등장 (글자는 자막 다음에) */
     q('scnLid').style.display='none';}
   /* 자막을 x(맨 아래 줄 기준)까지 비스듬히 보이게: 위쪽은 기울기만큼 더 오른쪽 */
   function capClip(x){if(x<=0)return 'polygon(0 0,0 0,0 100%,0 100%)';const W=762,H=62,b=(x/W*100).toFixed(2),t=((x+SCN_CAP_SL*H)/W*100).toFixed(2);return `polygon(-5% 0,${t}% 0,${b}% 100%,-5% 100%)`;}
