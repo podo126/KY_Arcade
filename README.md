@@ -82,7 +82,7 @@ tools/          에셋 생성 스크립트 (make_anim.py 쪼꼬미 · make_rig.p
 | `core/juice.js` | 공통 HUD · 글자 스타일 · 타격감 연출 · 응원 이스터에그 |
 | `games/dodge.js` · `whack.js` · `dance.js` · `sprout.js` | 게임 001 ~ 004 |
 | `games.js` | 게임 목록 (메인 화면 순서·이름·조작 안내) |
-| `scenario.js` | 타이틀 앞 오프닝 시나리오 (그림·대사 · 한 글자씩 타자 · 색 버튼 = 다음 · START/SELECT/SKIP = 건너뛰기) |
+| `scenario.js` | 타이틀 앞 오프닝 시나리오 (그림·대사 · 한 글자씩 타자 · 색 버튼 = 다음 · START/SELECT/SKIP = 건너뛰기 · 맨 앞 양파쿵야 볼 홍조가 천천히 진해졌다 옅어짐 + 살짝 강조 `SCN_ONION` · 장면 전환 = SCN 의 in/out (첫 장면 밝아짐 · 겹쳐 바뀜 · 휙 · 하양→블랙아웃 · 문에서 빛+샤랄라→블랙아웃 · 검은 화면끼리 스르르) · 끝나면 타이틀 위에서 눈 두 번 깜빡 · 타이틀 30초 무입력 → 다시 시나리오 (반복)) |
 | `cutscene.js` · `shell.js` · `mobile.js` | 타이틀 · 런처/입력/랭킹/설정 · 터치 조작 |
 
 ## 기록
