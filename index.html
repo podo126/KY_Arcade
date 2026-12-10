@@ -2363,7 +2363,9 @@ const AU=(()=>{let ac=null,on=true,master=null,bgmG=null,sfxG=null,bgmSrc=null,b
           const k=t+.78;{const x=ac.createOscillator(),g=ac.createGain();x.type='sine';x.frequency.setValueAtTime(110,k);x.frequency.exponentialRampToValueAtTime(36,k+.55);x.connect(g);g.connect(o);env(g,k,.75,.004,.6);x.start(k);x.stop(k+.7);}   /* 쿵 */
           {const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=nbuf(.5);f.type='lowpass';f.frequency.value=380;s.connect(f);f.connect(g);g.connect(o);env(g,k,.6,.003,.4);s.start(k);}}};})(),
   });
-  return{ctx:()=>ac,bgmBus:()=>bgmG,   /* 시나리오 BGM(직접 합성)이 BGM 볼륨 · 음소거를 따르게 */
+  /* 메인 BGM 이어 틀기: 이미 나오는 중이면 처음부터 다시 틀지 않고 빠르기 · 볼륨만 원래대로 (타이틀 → 메인 · 게임 → 메인) */
+  function keep(fade=0){if(cur&&cur.key==='bgm'){try{cur.s.playbackRate.setTargetAtTime(1,ac.currentTime,.1);}catch(e){}setBase(1);return;}bgm(true,'bgm',fade);setBase(1);}
+  return{keep,ctx:()=>ac,bgmBus:()=>bgmG,   /* 시나리오 BGM(직접 합성)이 BGM 볼륨 · 음소거를 따르게 */
     rate:r=>{try{if(cur&&ac)cur.s.playbackRate.setTargetAtTime(r,ac.currentTime,.15);}catch(e){}},get bgmPlaying(){return !!cur;},init,prep,bgm,duck:setBase,jingle,setVol,sfx:n=>{if(S[n])S[n]();},get on(){return on;},set on(v){on=v;if(master)master.gain.value=v?.5:0;}};})();
 
 /* ---- 입력 ---- */
@@ -2662,7 +2664,7 @@ function showRank(g,hi=-1,t=0){const G=GAMES[g],A=rkAll(rkId(G)),o=hi<4?0:Math.m
 function closeRank(){$('rk').hidden=true;if(rkQ.length)nextName();else{mode='launcher';renderList();}}
 function upRank(){if(performance.now()-lastInput>IDLE_MAIN){$('rk').hidden=true;rkQ=[];showTitle();return;}
 if((rkT>0&&--rkT===0)||anyP('a')||anyP('b')||anyP('start')||escP)closeRank();}
-function toLauncher(){hideOv();AU.bgm(false);$('tbadge').hidden=true;mode='launcher';game=null;$('game').hidden=true;$('launcher').hidden=false;renderList();touch();}
+function toLauncher(){hideOv();AU.keep(.8);   /* 메인에서도 메인 BGM (12/10) */$('tbadge').hidden=true;mode='launcher';game=null;$('game').hidden=true;$('launcher').hidden=false;renderList();touch();}
 
 /* =========================================================
    오프닝 흐름: 컷씬 → 타이틀 → 메인  (무입력 시 컷씬으로 돌아감)
@@ -2683,7 +2685,7 @@ function titleNow(){mode='title';touch();   /* 시나리오가 끝나고 타이�
 function prepTitle(){$('launcher').hidden=true;mode='title';applyFilter();sizeCut();Title.start();$('cut').hidden=false;$('cut').classList.add('locked','title');$('ttl').hidden=true;}
 function startTitle(){mode='title';AU.bgm(true,'bgm',1.5);AU.duck(.8);
   Title.start();$('cut').classList.add('title');$('ttl').hidden=false;$('ttlLogo').src=$('logo').src;touch();}
-function toMain(){try{if(IS_MOB)sessionStorage.setItem(SEEN_KEY,'1');}catch(e){}$('cut').hidden=true;AU.bgm(false,'bgm',.8);AU.duck(1);mode='launcher';applyFilter();$('launcher').hidden=false;renderList();padHold=true;touch();}
+function toMain(){try{if(IS_MOB)sessionStorage.setItem(SEEN_KEY,'1');}catch(e){}$('cut').hidden=true;AU.keep(.8);mode='launcher';applyFilter();$('launcher').hidden=false;renderList();padHold=true;touch();}
 const anyPress=()=>KEYS.some(k=>PIN[0].p[k])||CUTCLICK;
 const TITLE_LOCK=70;   /* 타이틀이 뜬 뒤 약 1초는 입력 무시 → 연타로 메인까지 넘어가지 않음 */
 function upTitle(){Title.update();const p=anyPress();CUTCLICK=false;$('ttl').classList.toggle('ready',Title.t>=TITLE_LOCK);
@@ -2747,7 +2749,7 @@ function loop(now){try{acc+=Math.min(100,now-last);last=now;let n=0;while(acc>=1
 renderList();
 (document.fonts?Promise.all([document.fonts.load('16px NeoDunggeunmo'),document.fonts.load('32px NeoDunggeunmo'),chLoad()]):Promise.resolve()).catch(()=>{}).finally(()=>requestAnimationFrame(loop));
 if(seenMain()){mode='launcher';$('launcher').hidden=false;applyFilter();}else prepTitle();   /* 다시 열린 모바일 탭: 시작 화면 뒤에 메인을 깔아 둠 */
-AU.prep();
+AU.prep();if(mode==='launcher')AU.keep();   /* 처음부터 메인: 메인 BGM (소리는 첫 입력 때 켜짐) */
 </script>
 <script data-src="mobile.js">
 /* ┌─────────────────────────────────────────────────────────
