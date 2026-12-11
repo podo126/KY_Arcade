@@ -1134,7 +1134,7 @@ const DN_SND={ac:null,out:null,noise:null,
         this.song={ready:true,buf,bpm:A.bpm,offset:A.offset,bars:DN_SONG.bars||Math.floor((buf.duration-A.offset)/spm)};}).catch(()=>{this.song=null;});}catch(e){this.song=null;}
     if(!this.wd)this.wd=setInterval(()=>{try{if(this.owner&&(typeof game==='undefined'||game!==this.owner))this.stop();}catch(e){}},250);},   // 게임을 나가면 곡 정지
   songReady(){return!!(this.song&&this.song.ready);},
-  play(at,pos,owner){this.stop();const s=this.ac.createBufferSource();s.buffer=this.song.buf;s.connect(this.sg);s.start(Math.max(this.ac.currentTime,at),Math.max(0,pos));this.src=s;this.owner=owner;this.hold=false;},
+  play(at,pos,owner){this.stop();try{if(typeof AU!=='undefined'&&AU.bgmPlaying)AU.bgm(false);}catch(e){}   /* 12/11: 게임 곡을 틀 때 메인 BGM 이 남아 있으면 끔 (겹침 방지) */const s=this.ac.createBufferSource();s.buffer=this.song.buf;s.connect(this.sg);s.start(Math.max(this.ac.currentTime,at),Math.max(0,pos));s.onended=()=>{if(this.src===s){this.src=null;this.owner=null;}};this.src=s;this.owner=owner;this.hold=false;},   /* 12/11: 곡이 끝나면 src 비움 (무대용 songOn 판단) */
   stop(){if(this.src)try{this.src.stop();}catch(e){}this.src=null;this.owner=null;this.hold=false;},
   tone(t,f,dur,type,v,to){const a=this.ac;if(!a||!this.vol())return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+dur);
     g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.004);g.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(g);g.connect(this.fxOn?this.fo:this.out);o.start(t);o.stop(t+dur+.03);},
@@ -1539,7 +1539,7 @@ class Whack{
     this.SB=new ScoreBook('whack');this.J=new Juice(api,224,288);this.pl=[{score:0},null];this.reset();}
   reset(){this.t=0;const T=this.P.time*60;this.left=T;this.lv=0;this.state=this.demo?'ready':'help';this.rdy=this.demo?100:70;this.hT=0;
     this.holes=WK_POS.map(([x,y0],i)=>({i,x,y0,k:null,t:0,dur:0,y:0,hit:0}));
-    this.ev={rush:Math.round(T*25/60),boss:Math.round(T*50/60)};this.rush=0;this.boss=null;this.bossDone=false;
+    this.ev={rush:Math.round(T*25/60),boss:Math.min(Math.round(T*50/60),T-Math.round(this.P.bsec*60)-54-120)};   /* 12/11: 대왕 쿵야는 올라오기(54) + 제한 시간(bossSec) + 여유 2초 안에 끝나게 (30초 판 = 22초에 등장 · 예전 25초면 다 못 잡고 TIME UP) */this.rush=0;this.boss=null;this.bossDone=false;
     this.spT=30;this.combo=0;this.hits=0;this.bossWin=false;this.fx=[];this.stun=0;this.slow=0;this.pend={};this.lit={};
     this.stress=100;this.alarm=false;this.endT=0;this.disp=0;this.cmbT=0;this.SB.reset();this.pl[0].score=0;}
   score(){return this.pl[0].score;}
@@ -2567,6 +2567,8 @@ function rkLoad(){try{const d=JSON.parse(localStorage.getItem(RK_KEY)||'{}');if(
   for(const k in d)if(Array.isArray(d[k]))d[k]=d[k].filter(e=>e&&typeof e.s==='number'&&isFinite(e.s)&&typeof e.n==='string');return d;}catch(e){return RK_MEM;}}
 /* 004 점수 단위 변경(귀 길이 cm → 실제 높이 m): 예전 004 기록만 한 번 지움. 표시(_reset_grow_m)를 같은 저장소에 남겨 다시 지우지 않음 */
 (()=>{try{const d=JSON.parse(localStorage.getItem(RK_KEY)||'{}');if(!d._reset_grow_m){delete d.grow;d._reset_grow_m=1;localStorage.setItem(RK_KEY,JSON.stringify(d));}}catch(e){}})();
+/* 12/11 랭킹 초기화 (난이도 · 시간 변경): 기기마다 처음 한 번만 모든 게임 기록을 지움. 표시(_reset_1211)를 남겨 다시 지우지 않음 · 또 초기화하려면 표시 이름을 바꿈 */
+(()=>{try{const d=JSON.parse(localStorage.getItem(RK_KEY)||'{}');if(!d._reset_1211){const n={_reset_grow_m:1,_reset_1211:1};localStorage.setItem(RK_KEY,JSON.stringify(n));RK_MEM={};}}catch(e){}})();
 /* 게임 화면 HI = 그 게임 랭킹 1위 점수. 매 프레임 읽으므로 저장할 때만 다시 계산 */
 const RK_TOP={};function rkTop(G){const id=rkId(G);if(!(id in RK_TOP)){const L=rkList(id);RK_TOP[id]=L[0]?L[0].s:0;}return RK_TOP[id];}
 function rkSave(d){for(const k in RK_TOP)delete RK_TOP[k];RK_MEM=d;try{localStorage.setItem(RK_KEY,JSON.stringify(d));}catch(e){}}
@@ -2694,7 +2696,7 @@ function showTitle(){for(const k in RK_ME)delete RK_ME[k];hideOv();$('rk').hidde
 function titleNow(){mode='title';touch();   /* 시나리오가 끝나고 타이틀이 뜬 때부터 30초 무입력 → 다시 시나리오 (시나리오 ↔ 타이틀 반복) */applyFilter();sizeCut();$('cut').hidden=false;$('cut').classList.remove('locked');startTitle();}
 /* 앱 실행 직후: 타이틀 화면을 딤드+로고 뒤에 깔아 둠 (누르면 시작) */
 function prepTitle(){$('launcher').hidden=true;mode='title';applyFilter();sizeCut();Title.start();$('cut').hidden=false;$('cut').classList.add('locked','title');$('ttl').hidden=true;}
-function startTitle(){mode='title';AU.bgm(true,'bgm',1.5);AU.duck(.8);
+function startTitle(){mode='title';AU.keep(1.5);AU.duck(.8);   /* 12/11: 메인 BGM 이 이미 나오면 그대로 이어서 (예전: 처음부터 다시 틀며 1.5초 동안 같은 곡 두 개가 겹침) */
   Title.start();$('cut').classList.add('title');$('ttl').hidden=false;$('ttlLogo').src=$('logo').src;touch();}
 function toMain(){try{if(IS_MOB)sessionStorage.setItem(SEEN_KEY,'1');}catch(e){}$('cut').hidden=true;AU.keep(.8);mode='launcher';applyFilter();$('launcher').hidden=false;renderList();padHold=true;touch();}
 const anyPress=()=>KEYS.some(k=>PIN[0].p[k])||CUTCLICK;
