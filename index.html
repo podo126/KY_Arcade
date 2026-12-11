@@ -240,7 +240,7 @@ body{font-family:var(--kr)}
 /* ===== 글자 크기 통일 (Neo둥근모라 16 · 32 · 48px 만 사용) =====
    창 제목 48 · 본문/항목/버튼/순위 32 · 보조 설명/조작 안내/점수 보조 16 */
 #items li{grid-template-columns:40px 1fr 24px}#items .nm{white-space:nowrap}   /* 목록: 번호·화살표 칸을 줄여 긴 이름도 한 줄 */
-#pvRank{padding:4px 12px;line-height:32px}#pvRank b{font-size:32px}#pvRank div{font-size:32px;grid-template-columns:40px 1fr auto}#pvRank span{font-size:16px}   /* 미리보기 랭킹 = 랭킹 보드와 같은 크기 (순위·이름 32 · 점수 16) */
+#pvRank{padding:4px 12px;line-height:32px}#pvRank b{font-size:32px}#pvRank div{font-size:24px;grid-template-columns:36px 1fr auto}#pvRank span{font-size:24px}   /* 12/11: 순위 · 이름 · 점수 모두 같은 글꼴 · 같은 크기 24 (예전: 순위·이름 32 · 점수 16) */
 .side .keys,.side p,.side.narrow .keys,.side.narrow p{font-size:16px}.side .keys{gap:10px;line-height:1.5}   /* 게임 옆 조작 안내: 게임(화면 폭)과 상관없이 16 · 제목 32 */
 #ovT,#csT,#rkBox h2{font-size:48px}   /* 가운데 창 제목: 설정 · 일시정지 · 캐릭터 · 랭킹 · 기록 등록 모두 48 */
 /* 002 설명란: 버튼 배치 그림 (냄비 위치 = 버튼 색) · 글자 32 (Neo둥근모 크기 규칙) */
@@ -425,12 +425,12 @@ function pxGrad(cols,w,h){const key=cols.join()+'|'+w+'x'+h,C=pxGrad.c||(pxGrad.
 const DIFF_TABLE={
   // 새 게임을 넣으면 여기에 게임 id 별로 값을 추가 (예: game1:{lives:3, enemySpd:1.2})
   // 점수 배율은 core/score.js 의 SCORE_MUL 한곳에서 관리
-  dodge:{lives:3, fallSpd:1.15, levelSec:5.5, spawnRate:1.4, respawnInv:120, stormSec:14, umbrellaSec:18, time:30},   // 001 (12/11 오후: 난이도↑ 낙하 1.05→1.15 · SPEED UP 7→5.5초 · 개수 1.25→1.4 · 12/11: 무대용 수치 복사 · 30초 제한 · 15초에 업무 폭탄 사이렌 → 16.5초부터 3초 쏟아짐 · 되돌리기 = 아래 12/10 줄로 바꾸면 생존 방식)
+  dodge:{lives:3, fallSpd:1.15, levelSec:5.5, spawnRate:1.4, respawnInv:120, stormSec:14, umbrellaSec:18, time:30, extra:.45},   // 001 (12/11 저녁: 캐릭터 위가 아닌 곳에 45% 확률로 하나 더 · 12/11 오후: 난이도↑ 낙하 1.05→1.15 · SPEED UP 7→5.5초 · 개수 1.25→1.4 · 12/11: 무대용 수치 복사 · 30초 제한 · 15초에 업무 폭탄 사이렌 → 16.5초부터 3초 쏟아짐 · 되돌리기 = 아래 12/10 줄로 바꾸면 생존 방식)
   // 12/10 부스: dodge:{lives:3, fallSpd:1.12, levelSec:6.5, spawnRate:.92, respawnInv:120, stormSec:22, umbrellaSec:18},   // 001 할 일 피하기 (12/10 부스: 난이도 소폭↑ 낙하 1.05→1.12 · SPEED UP 7→6.5초 · 개수 .85→.92 · 업무 폭탄 24→22초)
     // fallSpd 낙하 속도 배율 · levelSec 몇 초마다 SPEED UP · spawnRate 떨어지는 개수 배율 · respawnInv 맞은 뒤 무적(프레임, 60=1초)
     // stormSec 업무 폭탄 경보 간격(초) · umbrellaSec 휴가 파라솔이 나오는 간격(초)
-    // time 제한 시간(초) · 없거나 0 = 시간 제한 없음(목숨이 다 닳을 때까지)
-  whack:{time:35, missPen:0, upTime:.82, spawnRate:1.6, fakeRate:.9, goldRate:1.2, bossTaps:40, bossSec:5, centerWin:14},   // 002 (12/11: 무대용 수치 복사 · 60초 → 35초)
+    // time 제한 시간(초) · 없거나 0 = 시간 제한 없음(목숨이 다 닳을 때까지) · extra 떨어질 때마다 캐릭터 위가 아닌 곳에 하나 더 떨어질 확률
+  whack:{time:30, missPen:0, upTime:.82, spawnRate:1.6, fakeRate:1.6, goldRate:1.2, bossTaps:40, bossSec:5, centerWin:14},   // 002 (12/11 저녁: 35초 → 30초 · 보라 가짜 양파 .9 → 1.6 · 12/11: 무대용 수치 복사 · 60초 → 35초)
   // 12/10 부스: whack:{time:60, missPen:50, upTime:.76, spawnRate:1.5, fakeRate:1, goldRate:1.1, bossTaps:44, bossSec:5, centerWin:12},   // 002 스트레스 뿅망치 (v1.7: 가짜↓ 황금↑ 보스 연타↓ 냄비 판정 넓게 · 12/09: 등장 빈도 1.12→1.5 · 평소 동시 2마리 · 12/10 부스: 난이도 소폭↑ 숨는 속도 .82→.76 · 가짜 .9→1 · 황금 1.2→1.1 · 보스 연타 40→44 · 냄비 판정 14→12)
     // time 제한 시간(초) · upTime 쿵야가 나와 있는 시간 배율(작을수록 빨리 숨음) · 올라오기/들어가기는 3프레임(휙) · spawnRate 튀어나오는 빈도 배율
     // fakeRate 가짜 양파(때리면 감점) 빈도 배율 · goldRate 황금 쿵야 빈도 배율
@@ -845,6 +845,7 @@ class Dodge{
     else if(L>=2&&r<.45)this.addPoo(Math.random()<.5?aim:rnd(20,DG_W-20),{big:true});
     else if(L>=3&&r<.6)this.addPoo(rnd(30,DG_W-30),{zig:rnd(14,26)});
     else this.addPoo(Math.random()<.35?aim:rnd(8,DG_W-8));
+    {const ex=(DIFF_TABLE.dodge||{}).extra||0;if(ex&&Math.random()<ex){let x=rnd(8,DG_W-8);for(let k=0;k<4&&Math.abs(x-p.x)<40;k++)x=rnd(8,DG_W-8);this.addPoo(x);}}   /* 12/11: extra 확률로 캐릭터 위가 아닌 곳에 하나 더 (표에 없으면 0) */
     this.spT=Math.round(gap*rnd(.8,1.2));}
   /* 업무 폭탄 경보 → 폭탄 3초 → 휴식 2초 */
   upStorm(){const S=this.storm;if(this.t<=60)return;
@@ -892,7 +893,7 @@ class Dodge{
     this.cheer.step();
     if(this.demo&&p.dead===1){this.pl[0]=this.mkP();this.reset();}}
   /* 아슬 콤보: 연속으로 아슬아슬하게 피하면 보너스가 커짐 */
-  nearMiss(p){p.near++;const b=50+Math.min(p.near,20)*25;this.add(p,b);
+  nearMiss(p){p.near++;const b=50+Math.min(p.near,20)*25;this.add(p,b);if(this.tick-(this.nearSfx||-99)>12){this.nearSfx=this.tick;this.api.sfx('near');}   /* 12/11: 아슬! 효과음 (0.2초 안에 겹치면 한 번만) */
     if(!p.hurt){this.emo(p,'near');const hy=DG_FLOOR-p.hop-this.chH()+6;this.J.tear(p.x-8,hy,-1.3,-2.2,true);this.J.tear(p.x+8,hy,1.3,-2,false);this.J.shake(3);this.J.glint(p.x+(p.face>0?14:-14),hy-6,'#bff4ff',4);}
     this.fx.push({t:0,x:p.x,y:DG_FLOOR-50,txt:p.near>1?'아슬 x'+p.near:'아슬!',st:'cyan',kr:1});
     if(p.near%10===0){this.add(p,2000);this.J.hit(5,6);this.api.sfx('item');this.emo(p,'joy');this.J.ring(p.x,DG_FLOOR-20,'#bff4ff',36,16,18);this.J.spark(p.x,DG_FLOOR-24,['#bff4ff','#ffffff','#fff419'],18,{v:3.2});
@@ -1123,7 +1124,7 @@ function dnAnalyze(buf){const sr=buf.sampleRate,c=buf.getChannelData(0),R=200,ho
   return{bpm,offset:((off%(4*sp))+4*sp)%(4*sp)};}
 const DN_SND={ac:null,out:null,noise:null,
   init(){if(this.ac)return true;try{const a=this.ac=new(window.AudioContext||window.webkitAudioContext)();const c=a.createDynamicsCompressor();c.connect(a.destination);
-      this.out=a.createGain();this.out.gain.value=.42*VOL.bgm;this.out.connect(c);this.fo=a.createGain();this.fo.gain.value=.42*VOL.sfx;this.fo.connect(c);this.sg=a.createGain();this.sg.gain.value=DN_SONG.gain;this.sg.connect(a.destination);const n=a.createBuffer(1,a.sampleRate,a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;
+      this.out=a.createGain();this.out.gain.value=.42*VOL.bgm;this.out.connect(c);this.fo=a.createGain();this.fo.gain.value=.52*VOL.sfx;this.fo.connect(c);this.sg=a.createGain();this.sg.gain.value=DN_SONG.gain;this.sg.connect(a.destination);const n=a.createBuffer(1,a.sampleRate,a.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;this.noise=n;
       const wake=()=>{try{if(a.state!=='running'&&!DN_SND.hold)a.resume();}catch(e){}};['keydown','pointerdown','touchstart'].forEach(ev=>addEventListener(ev,wake,true));wake();}catch(e){this.ac=null;}return!!this.ac;},
   vol(){return(typeof AU!=='undefined'&&AU.on===false)?0:1;},
   /* ---- BGM 파일: 불러오기 · 분석 · 재생 ---- */
@@ -1144,7 +1145,7 @@ const DN_SND={ac:null,out:null,noise:null,
   snare(t){this.nz(t,.15,.32,1300);this.tone(t,200,.08,'triangle',.22,130);},
   hat(t,open){this.nz(t,open?.12:.035,open?.1:.07,7500);},
   /* 효과음 (지금 바로) */
-  applyVol(){if(!this.ac)return;const v=this.vol();if(this.sg)this.sg.gain.value=DN_SONG.gain*v*VOL.bgm;if(this.out)this.out.gain.value=.42*VOL.bgm;if(this.fo)this.fo.gain.value=.42*VOL.sfx;},
+  applyVol(){if(!this.ac)return;const v=this.vol();if(this.sg)this.sg.gain.value=DN_SONG.gain*v*VOL.bgm;if(this.out)this.out.gain.value=.42*VOL.bgm;if(this.fo)this.fo.gain.value=.52*VOL.sfx;},
   fx(k,i){this.fxOn=true;try{this.fx0(k,i);}finally{this.fxOn=false;}},
   fx0(k,i){const a=this.ac;if(!a)return;const t=a.currentTime+.005;
     if(k==='arrow')this.tone(t,this.hz(76+Math.min(i,12)),.06,'square',.12);
@@ -1242,7 +1243,7 @@ class Dance{
       if(k%2===0)S.tone(t,S.hz(bass+(k%4===2?12:0)),s16*1.6,'triangle',.3);
       if(!ch){if(k===2||k===6||k===10||k===14)for(const n of tri)S.tone(t,S.hz(n),s16*.9,'square',.035);}
       else{S.tone(t,S.hz(tri[k%3]+12),s16*.8,'square',.025);const ln=DN_LEAD[m%4][k];if(ln)S.tone(t,S.hz(ln),s16*1.7,'square',.06);}}}
-  update(ins){this.tick++;if(this.over||this.cleared)return;
+  update(ins){this.tick++;if(!this.demo&&typeof AU!=='undefined'&&AU.bgmPlaying)this.stopShellBgm();   /* 12/11: 003 중에는 메인 BGM 이 어떤 경로로든 다시 켜지면 바로 끔 (게임 곡과 겹침 방지) */if(this.over||this.cleared)return;
     if(this.useSong&&DN_SND.hold&&this.state==='song'){DN_SND.hold=false;DN_SND.ac.resume();}   // 일시정지 풀림 → 곡도 다시
     if(this.snd)DN_SND.applyVol();
     if(this.J.step())return;
@@ -2275,10 +2276,11 @@ const keyFlow=t=>t.split(' · ').map(s=>'<span class="kf">'+keyHTML(s)+'</span>'
 const keyHTML=t=>t.replace(/\[([abcd])\]/g,(m,k)=>`<span class="kp kp-${k}">${IS_MOB?k.toUpperCase():KEYLBL[k]}</span>`);   /* [a]~[d] → 버튼 색 동그라미 + 키 글자 (모바일: 터치 버튼 글자 A B C D) */
 document.querySelectorAll('[data-keys]').forEach(e=>{e.innerHTML=keyHTML(e.dataset.keys);});   /* 화면에 고정된 안내 문구의 버튼 표시 */
 /* 볼륨: 배경음(메인 BGM · 003 곡) · 효과음(버튼·판정 등 게임 소리) 따로 0~100%. 브라우저에 저장 (pixelArcadeVol) */
+const SFX_UP=1.25;   /* 12/11: 효과음 전체 1.25배 (설정 볼륨은 그대로) */
 const VOL=(()=>{try{const v=JSON.parse(localStorage.getItem('pixelArcadeVol')||'{}');return{bgm:v.bgm??1,sfx:v.sfx??1};}catch(e){return{bgm:1,sfx:1};}})();
 function volSave(){try{localStorage.setItem('pixelArcadeVol',JSON.stringify(VOL));}catch(e){}}
 const AU=(()=>{let ac=null,on=true,master=null,bgmG=null,sfxG=null,bgmSrc=null,bgmWant=false,loopA=0,loopB=0;const BUF={},BGMV=.45;
-  function mkNodes(){master=ac.createGain();master.gain.value=on?.5:0;master.connect(ac.destination);bgmG=ac.createGain();bgmG.gain.value=BGMV*VOL.bgm;bgmG.connect(master);sfxG=ac.createGain();sfxG.gain.value=VOL.sfx;sfxG.connect(master);}
+  function mkNodes(){master=ac.createGain();master.gain.value=on?.5:0;master.connect(ac.destination);bgmG=ac.createGain();bgmG.gain.value=BGMV*VOL.bgm;bgmG.connect(master);sfxG=ac.createGain();sfxG.gain.value=VOL.sfx*SFX_UP;sfxG.connect(master);}
   function init(){if(!ac){try{ac=new(window.AudioContext||window.webkitAudioContext)();mkNodes();decodeAll();}catch(e){}}if(ac&&ac.state==='suspended')ac.resume();}
   /* mp3 디코딩 (BGM은 앞뒤 무음을 잘라 끊김 없이 반복) */
   function decodeAll(){for(const k in SND){const bin=atob(SND[k]),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
@@ -2298,11 +2300,12 @@ const AU=(()=>{let ac=null,on=true,master=null,bgmG=null,sfxG=null,bgmSrc=null,b
   const NORM=.9;let jt=0,base=NORM;function jingle(ms){if(!bgmSrc)return;duck(.2);clearTimeout(jt);jt=setTimeout(()=>duck(base),ms);}
   function setBase(v){base=v*NORM;clearTimeout(jt);duck(base);}
   let duckV=NORM;function duck(v){duckV=v;if(bgmG)bgmG.gain.setTargetAtTime(BGMV*v*VOL.bgm,ac.currentTime,.08);}
-  function setVol(){if(bgmG)bgmG.gain.setTargetAtTime(BGMV*duckV*VOL.bgm,ac.currentTime,.05);if(sfxG)sfxG.gain.setTargetAtTime(VOL.sfx,ac.currentTime,.05);}
+  function setVol(){if(bgmG)bgmG.gain.setTargetAtTime(BGMV*duckV*VOL.bgm,ac.currentTime,.05);if(sfxG)sfxG.gain.setTargetAtTime(VOL.sfx*SFX_UP,ac.currentTime,.05);}
   function tone(f1,f2,d,type='square',v=.15,delay=0){if(!ac||!on)return;const t=ac.currentTime+delay,o=ac.createOscillator(),gn=ac.createGain();o.type=type;o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f2),t+d);gn.gain.setValueAtTime(v,t);gn.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(gn);gn.connect(sfxG);o.start(t);o.stop(t+d+.02);}
   function noise(d,v=.2,f=1200){if(!ac||!on)return;const n=Math.floor(ac.sampleRate*d),buf=ac.createBuffer(1,n,ac.sampleRate),a=buf.getChannelData(0);for(let i=0;i<n;i++)a[i]=(Math.random()*2-1)*(1-i/n);
     const s=ac.createBufferSource(),fl=ac.createBiquadFilter(),gn=ac.createGain();fl.type='lowpass';fl.frequency.value=f;gn.gain.value=v;s.buffer=buf;s.connect(fl);fl.connect(gn);gn.connect(sfxG);s.start();}
-  const S={move:()=>tone(660,660,.04,'square',.07),select:()=>tone(523,1046,.12),
+  const S={move:()=>tone(660,660,.04,'square',.07),near:()=>{tone(1568,2093,.07,'triangle',.06);tone(2093,2093,.06,'triangle',.03,.05);},   /* 12/11: 001 아슬! — 부드러운 삼각파 '띵' (작게 · 짧게) */
+    select:()=>tone(523,1046,.12),
     start:()=>{tone(392,784,.1);tone(784,1568,.2,'square',.12,.1);},jump:()=>tone(300,700,.1,'square',.06),swing:()=>noise(.06,.08,3000),
     hit2:()=>{noise(.15,.3,1200);tone(160,50,.15,'sawtooth',.12);},block:()=>tone(1200,900,.05,'triangle',.1),
     ko:()=>{tone(400,60,.6,'sawtooth',.15);noise(.4,.2,800);},
@@ -2493,7 +2496,7 @@ function pickChar(){const c=CHL[csI];CHSEL=c.id;AU.sfx('select');$('csel').hidde
 function closeChar(){$('csel').hidden=true;mode='launcher';AU.sfx('block');}
 function upChar(){chAnim();if(navP('left')){csI=(csI+CHL.length-1)%CHL.length;paintChar();AU.sfx('move');}if(navP('right')){csI=(csI+1)%CHL.length;paintChar();AU.sfx('move');}
   if(anyP('a')||anyP('start'))pickChar();else if(anyP('b')||escP)closeChar();}
-function launch(i){hideOv();mode='launcher';AU.sfx('start');
+function launch(i){hideOv();mode='launcher';AU.sfx('start');try{ScnBgm.stop(0);}catch(e){}   /* 12/11: 시나리오 오르골이 남아 있으면 끔 */
   gi=i;playT=0;best=0;startRun();AU.bgm(true);
   game=new GAMES[i].cls(API,false,{ch:CHSEL});setupCanvas();mode='game';$('launcher').hidden=true;$('game').hidden=false;touch();
   const h=$('hint');h.innerHTML=keyLines(GAMES[i].keys);hintPend=false;h.style.opacity=0;hintT=0;}
