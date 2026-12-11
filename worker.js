@@ -2,6 +2,10 @@
 // - /share, /share.html: public (no auth)
 // - everything else: requires Basic Auth (SITE_USER / SITE_PASSWORD)
 // - if SITE_PASSWORD is not set, every non-public request is blocked
+// - AUTH_ENABLED = false 이면 로그인 없이 전부 공개 (잠시 끌 때)
+
+// 웹 로그인(Basic Auth) 켜기/끄기 — 잠시 끄는 중. 다시 켜려면 true 로 바꾸고 배포
+const AUTH_ENABLED = false;
 
 const PUBLIC_PATHS = new Set(["/share", "/share.html"]);
 const encoder = new TextEncoder();
@@ -72,6 +76,11 @@ function unauthorized() {
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
+
+    // 로그인 꺼짐: 모든 페이지를 로그인 없이 그대로 보여 줌
+    if (!AUTH_ENABLED) {
+      return env.ASSETS.fetch(request);
+    }
 
     if (PUBLIC_PATHS.has(pathname)) {
       return env.ASSETS.fetch(request);
