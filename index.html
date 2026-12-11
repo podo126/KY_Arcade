@@ -425,7 +425,7 @@ function pxGrad(cols,w,h){const key=cols.join()+'|'+w+'x'+h,C=pxGrad.c||(pxGrad.
 const DIFF_TABLE={
   // 새 게임을 넣으면 여기에 게임 id 별로 값을 추가 (예: game1:{lives:3, enemySpd:1.2})
   // 점수 배율은 core/score.js 의 SCORE_MUL 한곳에서 관리
-  dodge:{lives:3, fallSpd:1.05, levelSec:7, spawnRate:1.25, respawnInv:120, stormSec:14, umbrellaSec:18, time:30},   // 001 (12/11: 무대용 수치 복사 · 30초 제한 · 15초에 업무 폭탄 사이렌 → 16.5초부터 3초 쏟아짐 · 되돌리기 = 아래 12/10 줄로 바꾸면 생존 방식)
+  dodge:{lives:3, fallSpd:1.15, levelSec:5.5, spawnRate:1.4, respawnInv:120, stormSec:14, umbrellaSec:18, time:30},   // 001 (12/11 오후: 난이도↑ 낙하 1.05→1.15 · SPEED UP 7→5.5초 · 개수 1.25→1.4 · 12/11: 무대용 수치 복사 · 30초 제한 · 15초에 업무 폭탄 사이렌 → 16.5초부터 3초 쏟아짐 · 되돌리기 = 아래 12/10 줄로 바꾸면 생존 방식)
   // 12/10 부스: dodge:{lives:3, fallSpd:1.12, levelSec:6.5, spawnRate:.92, respawnInv:120, stormSec:22, umbrellaSec:18},   // 001 할 일 피하기 (12/10 부스: 난이도 소폭↑ 낙하 1.05→1.12 · SPEED UP 7→6.5초 · 개수 .85→.92 · 업무 폭탄 24→22초)
     // fallSpd 낙하 속도 배율 · levelSec 몇 초마다 SPEED UP · spawnRate 떨어지는 개수 배율 · respawnInv 맞은 뒤 무적(프레임, 60=1초)
     // stormSec 업무 폭탄 경보 간격(초) · umbrellaSec 휴가 파라솔이 나오는 간격(초)
